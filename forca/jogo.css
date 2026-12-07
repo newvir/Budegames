@@ -1,0 +1,27 @@
+.forca{width:min(100%,820px);display:grid;gap:14px;justify-items:center}
+.fboard{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;width:100%;padding:16px;border-radius:20px;background:#f6efdc;color:#2b1e10;box-shadow:0 0 0 10px var(--wood),0 0 0 12px var(--wood2),0 20px 40px rgba(0,0,0,.45);background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(59,130,200,.12) 27px 28px)}
+.fgal{width:clamp(130px,24vw,200px)}
+.fgal .wood{stroke:#3b2210;stroke-width:8;stroke-linecap:round;fill:none}
+.fgal .man{stroke:#1d1a14;stroke-width:6;stroke-linecap:round;fill:none}
+.fgal .man>*{animation:draw .3s ease-out}
+.fgal .man.dead{stroke:#c62828}
+@keyframes draw{from{opacity:0}}
+.finfo{display:flex;flex-wrap:wrap;gap:8px;align-content:center}
+.finfo .chip{color:var(--ink)}
+.finfo .chip.warn{background:#7a1f17}
+.fwrong{flex-basis:100%;font-family:"Barlow Condensed";font-weight:700;font-size:22px;letter-spacing:4px;color:#b3261e;text-decoration:line-through}
+.fword{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:60px;align-items:flex-end}
+.fword .ch{width:clamp(28px,6vw,46px);height:clamp(40px,8vw,60px);border-bottom:4px solid var(--ink);display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(26px,5vw,40px)}
+.fword .ch.on{animation:pop .3s}
+.fword.rev .ch{color:var(--gold)}
+.fword .sp{width:22px}.fword .dash{font-size:32px;font-weight:800}
+.fword.wait{font-size:20px;color:var(--mute);align-items:center}
+@keyframes pop{from{transform:scale(1.6);opacity:0}}
+.flast{min-height:1.4em;color:var(--mute);text-align:center}
+.fkb{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:min(100%,560px)}
+.fk{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:var(--ink);font-weight:800;font-size:18px;cursor:pointer}
+.fk:hover:not(:disabled){background:rgba(233,184,74,.25)}
+.fk:disabled{cursor:default;opacity:.35}.fk.ok{background:var(--ok);color:#06240f;opacity:1}.fk.no{background:#5a2420;opacity:.55}
+.fguess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:min(100%,560px)}
+.fchoose{display:grid;gap:12px;width:min(100%,520px)}
+@media(max-width:560px){.fboard{grid-template-columns:minmax(0,1fr);justify-items:center}.fkb{grid-template-columns:repeat(7,1fr)}}

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Budegames · jogos com os amigos</title>
+<link rel="icon" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="description" content="Budegames: Quatro Cores, Truco, Dominó, Damas, Ludo, Duelo de Blocos, Batalha Naval, Lig 4 e Jogo da Velha para jogar online com os amigos, sem cadastro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Fredoka:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--ink:#f4f0e4;--mute:#b5c6ba;--gold:#e9b84a;--wood:#7a4c26;--wood2:#3b2210;--felt:#14653f;--felt2:#0a3d26;--panel:rgba(6,24,16,.78);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#081a12 radial-gradient(ellipse at 50% 0%,#1b5e3e 0,#081a12 70%) fixed;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+a{color:inherit}
+.wrap{width:min(1080px,100%);margin:0 auto;grid-template-columns:minmax(0,1fr);padding:clamp(24px,5vw,56px) max(4vw,16px) 40px;display:grid;gap:clamp(22px,4vw,36px)}
+header{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.kicker{color:var(--gold);font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:13px}
+h1{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;font-size:clamp(40px,6.5vw,68px);line-height:.95;margin:0;letter-spacing:.5px}
+.top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,4vw,44px);align-items:center}
+.logos{position:relative;aspect-ratio:1.2;width:100%}
+.logos img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.94) rotate(-2deg);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+.logos img.on{opacity:1;transform:none}
+.intro{display:grid;gap:12px}
+.dots{display:flex;gap:8px}
+.dots button{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer}
+.dots button.on{background:var(--gold);width:28px;border-radius:6px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.logos{max-width:420px;justify-self:center;aspect-ratio:1.25}.dots{justify-content:center}}
+.lead{margin:0;max-width:56ch;color:var(--mute);font-size:17px}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;max-width:560px}
+.name label{font-weight:600;color:var(--mute);font-size:14px}
+.name input{flex:1 1 180px;min-width:0;width:100%;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-size:16px}
+.name input:focus-visible,.play:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.saved{font-size:13px;color:var(--gold);min-width:9ch}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(14px,2.4vw,24px)}
+.games.quick .art{height:clamp(150px,18vw,190px)}
+.games.quick .info p{font-size:15px}
+.games-title{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;margin:0 0 -8px}
+.game{position:relative;display:grid;grid-template-rows:auto 1fr;border-radius:22px;overflow:hidden;text-decoration:none;border:clamp(8px,1.2vw,12px) solid var(--wood);box-shadow:0 0 0 2px var(--wood2),0 20px 44px rgba(0,0,0,.5);background:#0b2519;transition:transform .18s,box-shadow .18s}
+.game:hover{transform:translateY(-4px);box-shadow:0 0 0 2px var(--wood2),0 0 0 6px rgba(233,184,74,.35),0 26px 50px rgba(0,0,0,.55)}
+.game:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+.art{position:relative;height:clamp(190px,24vw,250px);display:grid;place-items:center;overflow:hidden}
+.info{display:grid;gap:10px;padding:18px 20px 20px;align-content:start;background:linear-gradient(#0d2b1d,#091f15)}
+.info h2{margin:0;font-family:"Barlow Condensed",system-ui,sans-serif;font-size:34px;line-height:1}
+.info p{margin:0;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.play{justify-self:start;margin-top:4px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;font-weight:700;background:linear-gradient(#f3c862,#d29a26);color:#2a1a04;border:1px solid #f7d98a;box-shadow:0 3px 0 #8f6512}
+
+/* arte: Quatro Cores (mesma linguagem das cartas do jogo, tema cartoon) */
+.uno .art{background-color:#7cc7ff;background-image:radial-gradient(rgba(255,255,255,.55) 2px,transparent 2.5px);background-size:24px 24px}
+.fan{display:flex;--cw:clamp(70px,9vw,92px)}
+.c{position:relative;width:var(--cw);aspect-ratio:2/3;border-radius:calc(var(--cw)*.12);border:3px solid #1b1b2f;box-shadow:4px 4px 0 #1b1b2f;display:grid;place-items:center;margin-left:calc(var(--cw)*-.28);font-family:Fredoka,system-ui,sans-serif;font-weight:700;color:#fff}
+.c:first-child{margin-left:0}
+.c .o{width:78%;height:62%;border-radius:50%;background:#fff;transform:rotate(-24deg);display:grid;place-items:center}
+.c .o span{transform:rotate(24deg);font-size:calc(var(--cw)*.42);line-height:1}
+.c .k{position:absolute;top:6%;left:10%;font-size:calc(var(--cw)*.19);line-height:1}
+.c1{background:#ff4d4d;transform:rotate(-16deg) translateY(10px)}.c1 .o span{color:#d62f2f}
+.c2{background:#ffd23f;transform:rotate(-5deg)}.c2 .o span{color:#a86f00}.c2 .k{color:#1b1b2f}
+.c3{background:#3ddc84;transform:rotate(6deg)}.c3 .o span{color:#17814a}.c3 .k{color:#1b1b2f}
+.c4{background:#1d1d27;transform:rotate(17deg) translateY(12px)}.c4 .o{background:conic-gradient(#ff4d4d 0 25%,#3d8bff 0 50%,#3ddc84 0 75%,#ffd23f 0)}.c4 .o span{text-shadow:0 0 4px #000}
+.game:hover .c1{transform:rotate(-22deg) translate(-8px,10px)}.game:hover .c4{transform:rotate(23deg) translate(8px,12px)}
+.c{transition:transform .25s}
+
+/* arte: Dominó (feltro e peças como no jogo) */
+.dom .art{background:radial-gradient(ellipse at 50% 45%,#1b7a4c,var(--felt) 45%,var(--felt2) 100%);box-shadow:inset 0 0 50px rgba(0,0,0,.5)}
+.tiles{position:relative;width:min(300px,82%);height:72%}
+.t{position:absolute;display:flex;--u:clamp(34px,4.4vw,46px);background:linear-gradient(150deg,#fffdf6 0%,#f3ecd8 50%,#ddd2b4 100%);border-radius:calc(var(--u)*.17);box-shadow:0 calc(var(--u)*.07) 0 #a8996f,0 calc(var(--u)*.16) calc(var(--u)*.3) rgba(0,0,0,.5),inset 0 1px 1px #fff;transition:transform .25s}
+.t.v{flex-direction:column}
+.t svg{width:var(--u);height:var(--u);display:block}
+.t.h svg+svg{box-shadow:inset 1px 0 0 rgba(90,70,40,.4)}.t.v svg+svg{box-shadow:inset 0 1px 0 rgba(90,70,40,.4)}
+.game:hover .t1{transform:rotate(-12deg) translateY(-6px)}.game:hover .t3{transform:rotate(16deg) translateY(-4px)}
+
+/* arte: Damas */
+.dam .art{background:#e9e6e2}
+.mini8{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);height:86%;aspect-ratio:1;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.mini8 div{display:grid;place-items:center}
+.mini8 .l{background:linear-gradient(160deg,#f0d3a5,#e6c08a)}.mini8 .d{background:linear-gradient(160deg,#b4693a,#9c5528)}
+.disc{width:78%;aspect-ratio:1.5;border-radius:50%;margin-top:-8%}
+.disc.w{background:radial-gradient(ellipse at 50% 40%,#fff 0 55%,#ddd 100%);box-shadow:inset 0 0 0 1px #aaa,0 3px 0 #c8c8c8,0 4px 0 #8d8d8d}
+.disc.b{background:radial-gradient(ellipse at 50% 38%,#3a3a3a,#0c0c0c);box-shadow:inset 0 0 0 1px #555,0 3px 0 #050505,0 5px 4px rgba(0,0,0,.4)}
+.disc.k{box-shadow:inset 0 0 0 1px #aaa,0 3px 0 #c8c8c8,0 4px 0 #8d8d8d,0 5px 0 #fafafa,0 8px 0 #c8c8c8,0 9px 0 #8d8d8d;margin-top:-22%}
+/* arte: Duelo de Blocos */
+.blo .art{background:#0d0f1c radial-gradient(ellipse at 50% -10%,#24295a 0,transparent 60%)}
+.blo canvas{height:88%;aspect-ratio:1.05;display:block}
+.game:hover .t,.game:hover .c{will-change:transform}
+/* arte: Truco, Lig 4, Ludo, Naval, Velha */
+.tru .art{background:radial-gradient(ellipse at 50% 45%,#1d8455,var(--felt) 50%,var(--felt2))}
+.tcap{position:relative;width:80%;height:80%;display:grid;place-items:center}
+.tcard{--w:clamp(64px,8vw,86px);position:absolute;width:var(--w);aspect-ratio:.68;border-radius:calc(var(--w)*.1);background:linear-gradient(160deg,#fffdf7,#efe7d4);box-shadow:0 2px 0 #b8ab8c,0 6px 12px rgba(0,0,0,.35);color:#1b1b1b;font:800 calc(var(--w)*.3)/1 Georgia,serif;padding:7% 9%;transform:rotate(var(--rot,0))}
+.tcard small{display:block;font-size:.8em;margin-top:2px}.tcard.r{color:#c62828}
+.tcap .tcard:nth-child(1){translate:-70% 0}.tcap .tcard:nth-child(3){translate:70% 0}
+.tcall{position:absolute;bottom:2%;right:4%;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(24px,3vw,34px);background:var(--gold);color:#2a1a04;padding:2px 12px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.l4c .art{background:#0f2a4d}
+.l4cap{display:grid;grid-template-columns:repeat(7,1fr);width:min(270px,78%);padding:2%;border-radius:14px;background:linear-gradient(160deg,#2f6fe0,#1d4fb3);box-shadow:0 6px 0 #143a85,0 18px 30px rgba(0,0,0,.45)}
+.l4cap i{aspect-ratio:1;margin:9%;border-radius:50%;background:#0b1d40}
+.l4cap i.r{background:radial-gradient(circle at 35% 30%,#ff8a7d,#e0453a 45%,#a3271f)}.l4cap i.y{background:radial-gradient(circle at 35% 30%,#fff0a8,#f2c230 45%,#b88a10)}
+.lud .art{background:#f3eee2}.nav .art{background:#0d3a6b}.vel .art{background:#e9e2cf}
+.lud .art svg,.nav .art svg,.vel .art svg{height:88%;width:auto}
+.ppt .art{background:radial-gradient(ellipse at 50% 40%,#1c7a4e,var(--felt2) 80%)}
+.pcap{display:flex;gap:4%;font-size:clamp(46px,6vw,70px);color:#f6d7b0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}.pcap i:nth-child(2){translate:0 -14px}
+.frc .art,.tri .art{background:#e9e2cf}.frc .art svg,.tri .art svg{height:88%;width:auto}
+.min .art{background:#26323f}
+.mcap{display:grid;grid-template-columns:repeat(6,1fr);width:min(200px,60%);gap:3px;padding:8px;border-radius:10px;background:#4a5a6b;box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.mcap>i{aspect-ratio:1;display:grid;place-items:center;font:800 15px "Barlow Condensed",sans-serif;font-style:normal}
+.mcap>i.h{background:linear-gradient(145deg,#c8d3de,#a5b3c2)}.mcap>i.o{background:#e9eef3}.mcap>i.f{background:linear-gradient(145deg,#c8d3de,#a5b3c2);color:#d32f2f;font-size:11px}
+.mcap>i.n1{color:#1e63d6}.mcap>i.n2{color:#1b8a3a}.mcap>i.n3{color:#d32f2f}
+footer{color:var(--mute);font-size:14px;display:grid;gap:6px}
+footer p{margin:0}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pipG" cx="45%" cy="38%" r="65%"><stop offset="0" stop-color="#4a4743"/><stop offset=".55" stop-color="#1b1a18"/><stop offset="1" stop-color="#070707"/></radialGradient></defs></svg>
+<div class="wrap">
+  <header class="top">
+    <div class="logos" id="logos" aria-label="Budegames">
+      <img src="img/emblema-verde.png" alt="Budegames" class="on">
+      <img src="img/placa-bodega.png" alt="" aria-hidden="true">
+      <img src="img/emblema-amarelo.png" alt="" aria-hidden="true">
+      <img src="img/cordel.png" alt="" aria-hidden="true">
+      <img src="img/placa-bodega-2.png" alt="" aria-hidden="true">
+      <img src="img/cordel-2.png" alt="" aria-hidden="true">
+    </div>
+    <div class="intro">
+      <div class="kicker">jogos com os amigos, sem cadastro</div>
+      <h1>Bem-vindo à Budegames</h1>
+      <p class="lead">Escolha a mesa, crie uma sala e mande o código para a turma. Cada um joga do seu celular ou computador, e robôs completam a mesa quando falta gente.</p>
+      <div class="name">
+        <label for="nome">Seu nome</label>
+        <input id="nome" maxlength="16" placeholder="Como os amigos te chamam" autocomplete="nickname">
+        <span class="saved" id="saved" aria-live="polite"></span>
+      </div>
+      <div class="dots" id="dots" role="tablist" aria-label="Logos"></div>
+    </div>
+  </header>
+
+  <h2 class="games-title">Escolha a mesa</h2>
+  <main class="games">
+    <a class="game uno" href="uno/index.html" aria-label="Jogar Quatro Cores">
+      <div class="art" aria-hidden="true">
+        <div class="fan">
+          <div class="c c1"><span class="k">7</span><div class="o"><span>7</span></div></div>
+          <div class="c c2"><span class="k">+2</span><div class="o"><span>+2</span></div></div>
+          <div class="c c3"><span class="k">4</span><div class="o"><span>4</span></div></div>
+          <div class="c c4"><span class="k">+4</span><div class="o"><span>+4</span></div></div>
+        </div>
+      </div>
+      <div class="info">
+        <h2>Quatro Cores</h2>
+        <p>Jogo de cartas no estilo UNO: combine cor ou número, use as cartas de ação e seja o primeiro a ficar sem cartas.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 12 jogadores</span><span class="tag"><i class="fa-solid fa-layer-group"></i> 5 modos</span><span class="tag"><i class="fa-solid fa-trophy"></i> Por pontos</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Quatro Cores</span>
+      </div>
+    </a>
+
+    <a class="game dom" href="domino/index.html" aria-label="Jogar Dominó de Mesa">
+      <div class="art" aria-hidden="true"><div class="tiles" id="tiles"></div></div>
+      <div class="info">
+        <h2>Dominó de Mesa</h2>
+        <p>Dominó de verdade na mesa de feltro: bloqueio, compra ou Todos os Cincos, sozinho ou em duplas.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 8 jogadores</span><span class="tag"><i class="fa-solid fa-people-arrows"></i> Duplas</span><span class="tag"><i class="fa-solid fa-trophy"></i> Por pontos</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Dominó</span>
+      </div>
+    </a>
+    <a class="game tru" href="truco/index.html" aria-label="Jogar Truco">
+      <div class="art" aria-hidden="true"><div class="tcap"><span class="tcard r" style="--rot:-16deg">3<small>♥︎</small></span><span class="tcard" style="--rot:-4deg">4<small>♣︎</small></span><span class="tcard r" style="--rot:9deg">7<small>♦︎</small></span><span class="tcall">TRUCO!</span></div></div>
+      <div class="info">
+        <h2>Truco</h2>
+        <p>Truco paulista (com vira) ou mineiro (manilhas fixas), em duplas ou 1 contra 1. Peça truco, blefe e leve a dupla aos 12 tentos.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-people-arrows"></i> Duplas ou 1x1</span><span class="tag"><i class="fa-solid fa-map-location-dot"></i> Paulista e mineiro</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Truco</span>
+      </div>
+    </a>
+    <a class="game dam" href="damas/index.html" aria-label="Jogar Damas">
+      <div class="art" aria-hidden="true"><div class="mini8" id="mini8"></div></div>
+      <div class="info">
+        <h2>Damas</h2>
+        <p>Damas brasileiras (8×8) ou internacionais (10×10), com captura obrigatória, lei da maioria e dama voadora. Contra um amigo ou contra o robô.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 jogadores</span><span class="tag"><i class="fa-solid fa-eye"></i> Plateia</span><span class="tag"><i class="fa-solid fa-stopwatch"></i> Relógio</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Damas</span>
+      </div>
+    </a>
+
+    <a class="game lud" href="ludo/index.html" aria-label="Jogar Ludo">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 15 15" style="width:74%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))"><rect width="15" height="15" rx=".6" fill="#f7f3ea"/><rect x="0" y="0" width="6" height="6" rx=".4" fill="#e0453a"/><rect x="1" y="1" width="4" height="4" rx=".3" fill="#fff"/><circle cx="2.2" cy="2.2" r=".55" fill="#e0453a" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="3.8" cy="2.2" r=".55" fill="#e0453a" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="2.2" cy="3.8" r=".55" fill="#e0453a" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="3.8" cy="3.8" r=".55" fill="#e0453a" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><rect x="9" y="0" width="6" height="6" rx=".4" fill="#2fa84f"/><rect x="10" y="1" width="4" height="4" rx=".3" fill="#fff"/><circle cx="11.2" cy="2.2" r=".55" fill="#2fa84f" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="12.8" cy="2.2" r=".55" fill="#2fa84f" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="11.2" cy="3.8" r=".55" fill="#2fa84f" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="12.8" cy="3.8" r=".55" fill="#2fa84f" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><rect x="9" y="9" width="6" height="6" rx=".4" fill="#f2c230"/><rect x="10" y="10" width="4" height="4" rx=".3" fill="#fff"/><circle cx="11.2" cy="11.2" r=".55" fill="#f2c230" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="12.8" cy="11.2" r=".55" fill="#f2c230" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="11.2" cy="12.8" r=".55" fill="#f2c230" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="12.8" cy="12.8" r=".55" fill="#f2c230" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><rect x="0" y="9" width="6" height="6" rx=".4" fill="#2f6fe0"/><rect x="1" y="10" width="4" height="4" rx=".3" fill="#fff"/><circle cx="2.2" cy="11.2" r=".55" fill="#2f6fe0" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="3.8" cy="11.2" r=".55" fill="#2f6fe0" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="2.2" cy="12.8" r=".55" fill="#2f6fe0" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><circle cx="3.8" cy="12.8" r=".55" fill="#2f6fe0" stroke="rgba(0,0,0,.35)" stroke-width=".08"/><path d="M6 6L7.5 7.5L6 9Z" fill="#e0453a"/><path d="M6 6L7.5 7.5L9 6Z" fill="#2fa84f"/><path d="M9 6L7.5 7.5L9 9Z" fill="#f2c230"/><path d="M6 9L7.5 7.5L9 9Z" fill="#2f6fe0"/></svg></div>
+      <div class="info">
+        <h2>Ludo</h2>
+        <p>Role o dado, tire suas quatro peças da casa e leve todas até o centro. Cuidado: quem cair na sua casa te manda de volta. De 2 a 4 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 4 jogadores</span><span class="tag"><i class="fa-solid fa-dice"></i> Dado</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Ludo</span>
+      </div>
+    </a>
+    <a class="game blo" href="blocos/index.html" aria-label="Jogar Duelo de Blocos">
+      <div class="art" aria-hidden="true"><canvas id="bloCv" width="300" height="286"></canvas></div>
+      <div class="info">
+        <h2>Duelo de Blocos</h2>
+        <p>Encaixe as peças que caem, limpe linhas e mande lixo para o tabuleiro dos outros. Em tempo real, ganha quem sobrar.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 6 jogadores</span><span class="tag"><i class="fa-solid fa-bolt"></i> Tempo real</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Duelo de Blocos</span>
+      </div>
+    </a>
+  </main>
+  <h2 class="games-title">Partidas rápidas</h2>
+  <main class="games quick">
+    <a class="game nav" href="naval/index.html" aria-label="Jogar Batalha Naval">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 260" style="width:82%"><defs><linearGradient id="nvM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fb2"/><stop offset="1" stop-color="#0d3a6b"/></linearGradient></defs><rect width="300" height="260" rx="16" fill="url(#nvM)"/><path d="M15 10v240M15 10h270" stroke="rgba(255,255,255,.12)"/><path d="M42 10v240M15 32h270" stroke="rgba(255,255,255,.12)"/><path d="M69 10v240M15 54h270" stroke="rgba(255,255,255,.12)"/><path d="M96 10v240M15 76h270" stroke="rgba(255,255,255,.12)"/><path d="M123 10v240M15 98h270" stroke="rgba(255,255,255,.12)"/><path d="M150 10v240M15 120h270" stroke="rgba(255,255,255,.12)"/><path d="M177 10v240M15 142h270" stroke="rgba(255,255,255,.12)"/><path d="M204 10v240M15 164h270" stroke="rgba(255,255,255,.12)"/><path d="M231 10v240M15 186h270" stroke="rgba(255,255,255,.12)"/><path d="M258 10v240M15 208h270" stroke="rgba(255,255,255,.12)"/><path d="M285 10v240M15 230h270" stroke="rgba(255,255,255,.12)"/><g fill="#b9c3cc" stroke="#5d6a75" stroke-width="3"><rect x="45" y="58" width="130" height="18" rx="9"/><rect x="205" y="102" width="18" height="100" rx="9"/><rect x="72" y="168" width="78" height="18" rx="9"/></g><g fill="#ff7a45"><circle cx="92" cy="67" r="10"/><circle cx="214" cy="140" r="10"/></g><g fill="#7cc7ff"><circle cx="40" cy="125" r="6"/><circle cx="148" cy="120" r="6"/><circle cx="250" cy="60" r="6"/><circle cx="260" cy="220" r="6"/></g></svg></div>
+      <div class="info">
+        <h2>Batalha Naval</h2>
+        <p>Esconda sua frota no mar e afunde a do adversário antes que ele afunde a sua. Para 2 jogadores, contra um amigo ou contra o robô.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 jogadores</span><span class="tag"><i class="fa-solid fa-anchor"></i> Frota de 5</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Batalha Naval</span>
+      </div>
+    </a>
+    <a class="game l4c" href="lig4/index.html" aria-label="Jogar Lig 4">
+      <div class="art" aria-hidden="true"><div class="l4cap"><i class=""></i><i class=""></i><i class=""></i><i class="r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="y"></i><i class=""></i><i class="r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="r"></i><i class="r"></i><i class="y"></i><i class=""></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="r"></i><i class=""></i><i class="r"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="y"></i><i class=""></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i></div></div>
+      <div class="info">
+        <h2>Lig 4</h2>
+        <p>Solte as fichas nas colunas e alinhe quatro antes do adversário. Partidas rápidas, contra um amigo ou contra o robô.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 jogadores</span><span class="tag"><i class="fa-solid fa-stopwatch"></i> Rapidinho</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Lig 4</span>
+      </div>
+    </a>
+    <a class="game vel" href="velha/index.html" aria-label="Jogar Jogo da Velha">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 300" style="width:70%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="20" y="20" width="260" height="260" rx="18" fill="#f6efdc"/><g stroke="#3b2210" stroke-width="7" stroke-linecap="round"><path d="M110 45v210M190 45v210M45 110h210M45 190h210"/></g><g stroke="#e0574b" stroke-width="10" stroke-linecap="round"><path d="M60 60l35 35M95 60l-35 35M205 135l35 35M240 135l-35 35M60 205l35 35M95 205l-35 35"/></g><g fill="none" stroke="#3d8bff" stroke-width="10"><circle cx="150" cy="77" r="20"/><circle cx="150" cy="150" r="20"/></g><path d="M50 78L250 222" stroke="#e9b84a" stroke-width="0"/></svg></div>
+      <div class="info">
+        <h2>Jogo da Velha</h2>
+        <p>O clássico de três em linha, para jogar rapidinho enquanto espera a turma. Contra um amigo ou contra o robô.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 jogadores</span><span class="tag"><i class="fa-solid fa-stopwatch"></i> Rapidinho</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Jogo da Velha</span>
+      </div>
+    </a>
+    <a class="game ppt" href="ppt/index.html" aria-label="Jogar Pedra, Papel e Tesoura">
+      <div class="art" aria-hidden="true"><div class="pcap"><i class="fa-solid fa-hand-back-fist"></i><i class="fa-solid fa-hand"></i><i class="fa-solid fa-hand-scissors"></i></div></div>
+      <div class="info">
+        <h2>Pedra, Papel e Tesoura</h2>
+        <p>Jo-ken-pô valendo placar! Cada um escolhe em segredo, as mãos aparecem juntas e quem vencer a melhor de 3, 5 ou 7 leva.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 jogadores</span><span class="tag"><i class="fa-solid fa-trophy"></i> Melhor de 5</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Jo-ken-pô</span>
+      </div>
+    </a>
+    <a class="game frc" href="forca/index.html" aria-label="Jogar Forca">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 200 200" style="width:62%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="10" y="10" width="180" height="180" rx="14" fill="#f6efdc"/><g stroke="#3b2210" stroke-width="7" stroke-linecap="round" fill="none"><path d="M40 170h70M60 170V35h70v22"/></g><g stroke="#1d1a14" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="130" cy="72" r="14"/><path d="M130 86v40M130 98l-16 14M130 98l16 14M130 126l-14 22M130 126l14 22"/></g><text x="100" y="186" font-size="18" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#3b2210" text-anchor="middle">_ A _ A _ _ A</text></svg></div>
+      <div class="info">
+        <h2>Forca</h2>
+        <p>Um da turma escolhe a palavra (ou o jogo sorteia) e os outros chutam letras na vez de cada um. Errou seis vezes, o boneco vai para a forca. De 2 a 8 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 8 jogadores</span><span class="tag"><i class="fa-solid fa-pen"></i> Palavra da turma</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Forca</span>
+      </div>
+    </a>
+    <a class="game tri" href="trilha/index.html" aria-label="Jogar Trilha">
+      <div class="art" aria-hidden="true"><svg viewBox="-0.6 -0.6 7.2 7.2" style="width:70%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))"><rect x="-.6" y="-.6" width="7.2" height="7.2" rx=".4" fill="#d9b27a"/><g fill="none" stroke="#3b2210" stroke-width=".09"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0V2M3 4V6M0 3H2M4 3H6"/></g><circle cx="0" cy="0" r=".38" fill="#f4f0e4" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="3" cy="0" r=".38" fill="#f4f0e4" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="6" cy="0" r=".38" fill="#f4f0e4" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="1" cy="1" r=".38" fill="#2b2b2b" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="5" cy="3" r=".38" fill="#2b2b2b" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="6" cy="6" r=".38" fill="#2b2b2b" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="2" cy="4" r=".38" fill="#f4f0e4" stroke="rgba(0,0,0,.5)" stroke-width=".05"/><circle cx="4" cy="4" r=".38" fill="#2b2b2b" stroke="rgba(0,0,0,.5)" stroke-width=".05"/></svg></div>
+      <div class="info">
+        <h2>Trilha</h2>
+        <p>O clássico da praça: coloque suas 9 peças, forme trilhas de três e tire as peças do adversário. Contra um amigo ou contra o robô.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 jogadores</span><span class="tag"><i class="fa-solid fa-robot"></i> Robô</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Trilha</span>
+      </div>
+    </a>
+    <a class="game min" href="minado/index.html" aria-label="Jogar Campo Minado em Duelo">
+      <div class="art" aria-hidden="true"><div class="mcap"><i class="o n0"></i><i class="o n1">1</i><i class="o n1">1</i><i class="o n2">2</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="o n1">1</i><i class="o n1">1</i><i class="f"><i class="fa-solid fa-flag"></i></i><i class="o n2">2</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="f"><i class="fa-solid fa-flag"></i></i><i class="o n2">2</i><i class="o n1">1</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="o n2">2</i><i class="f"><i class="fa-solid fa-flag"></i></i><i class="o n2">2</i><i class="o n1">1</i><i class="o n1">1</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="o n1">1</i><i class="o n1">1</i><i class="o n0"></i><i class="o n0"></i><i class="o n0"></i><i class="o n1">1</i></div></div>
+      <div class="info">
+        <h2>Campo Minado em Duelo</h2>
+        <p>Todo mundo no mesmo campo minado, cada um no seu tabuleiro, ao mesmo tempo. Ganha quem limpar primeiro sem explodir. De 2 a 4 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 4 jogadores</span><span class="tag"><i class="fa-solid fa-bolt"></i> Ao mesmo tempo</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Campo Minado</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>
+    <p><i class="fa-solid fa-link"></i> Recebeu um convite? Abra o link que mandaram: ele já leva para a sala certa.</p>
+    <p><i class="fa-solid fa-circle-info"></i> A conexão é direta entre os navegadores. Só quem criou a sala precisa manter a aba aberta.</p>
+  </footer>
+</div>
+<script>
+{
+  // nome compartilhado entre os jogos
+  const KEYS = ['jogos-nome', 'qc_name', 'domino-nome', 'damas-nome', 'blocos-nome', 'truco-nome', 'ludo-nome', 'naval-nome', 'lig4-nome', 'velha-nome', 'ppt-nome', 'forca-nome', 'trilha-nome', 'minado-nome'];
+  const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+  const inp = document.getElementById('nome'), saved = document.getElementById('saved');
+  inp.value = KEYS.map(get).find(Boolean) || '';
+  let t;
+  inp.addEventListener('input', () => {
+    const n = inp.value.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    try { KEYS.forEach(k => n ? localStorage.setItem(k, n) : localStorage.removeItem(k)) } catch (e) { }
+    clearTimeout(t); saved.textContent = n ? 'Salvo' : ''; t = setTimeout(() => saved.textContent = '', 1500);
+  });
+
+  // peças do dominó desenhadas como no jogo
+  const PIPS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const half = (v, hor) => {
+    const g = [26, 50, 74]; let c = '';
+    for (const i of PIPS[v]) { const j = hor ? (i % 3) * 3 + (2 - Math.floor(i / 3)) : i; c += `<circle cx="${g[j % 3]}" cy="${g[Math.floor(j / 3)]}" r="9.6" fill="url(#pipG)"/>`; }
+    return `<svg viewBox="0 0 100 100">${c}</svg>`;
+  };
+  const tile = (a, b, v, cls, style) => `<div class="t ${v ? 'v' : 'h'} ${cls}" style="${style}">${half(a, !v)}${half(b, !v)}</div>`;
+  // logos se revezando
+  const imgs = [...document.querySelectorAll('#logos img')], dots = document.getElementById('dots'); let cur = 0, timer;
+  dots.innerHTML = imgs.map((_, i) => `<button role="tab" aria-label="Logo ${i + 1}" class="${i ? '' : 'on'}"></button>`).join('');
+  const show = i => { imgs[cur].classList.remove('on'); dots.children[cur].classList.remove('on'); cur = (i + imgs.length) % imgs.length; imgs[cur].classList.add('on'); dots.children[cur].classList.add('on'); };
+  const loop = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) show(cur + 1); }, 3800); };
+  [...dots.children].forEach((b, i) => b.onclick = () => { show(i); loop(); });
+  document.getElementById('logos').onclick = () => { show(cur + 1); loop(); };
+  loop();
+
+  // tabuleiro de damas
+  let m8 = ''; const pos = { 1: 'b', 3: 'b', 5: 'b', 7: 'b', 8: 'b', 10: 'b', 14: 'b', 19: 'b', 26: 'bk', 33: 'w', 37: 'w', 40: 'w', 42: 'w', 44: 'w', 49: 'w', 51: 'w', 53: 'w', 55: 'w', 56: 'w', 58: 'wk', 62: 'w' };
+  for (let i = 0; i < 64; i++) { const r = i >> 3, c = i & 7, d = (r + c) % 2 === 1, p = d && pos[i]; m8 += `<div class="${d ? 'd' : 'l'}">${p ? `<span class="disc ${p[0]}${p[1] ? ' k' : ''}" style="${p[0] === 'b' && p[1] ? 'box-shadow:inset 0 0 0 1px #555,0 3px 0 #050505,0 5px 0 #333,0 8px 0 #050505,0 10px 5px rgba(0,0,0,.4);margin-top:-22%' : ''}"></span>` : ''}</div>`; }
+  document.getElementById('mini8').innerHTML = m8;
+
+  // duelo de blocos: dois tabuleiros
+  (() => {
+    const cv = document.getElementById('bloCv'), x = cv.getContext('2d'), PAL = ['', '#3fd0e0', '#f5cf3a', '#a45be0', '#4ccf62', '#ef5350', '#3d7be8', '#f59a3a', '#6d7389'];
+    const A = ['..........', '..........', '..........', '..........', '....33....', '.....3....', '..........', '..........', '..........', '..........', '1.........', '1.......22', '1.7.....22', '1.777.6.55', '44.886666.55'.slice(0, 10), '8888.88888', '88888.8888'];
+    const B = ['..........', '..........', '......1...', '......1...', '......1...', '......1...', '..........', '..........', '7.........', '77.....5..', '7333..555.', '8888888.88', '888.888888', '88888888.8', '8.88888888', '888888.888', '8888.88888'];
+    const draw = (rows, ox, s) => { x.fillStyle = '#070914'; x.fillRect(ox, 6, s * 10, s * 17); x.strokeStyle = '#39427a'; x.lineWidth = 2; x.strokeRect(ox - 1, 5, s * 10 + 2, s * 17 + 2);
+      rows.forEach((r, y) => [...r].forEach((ch, i) => { if (ch === '.') return; const px = ox + i * s, py = 6 + y * s; x.fillStyle = PAL[+ch]; x.fillRect(px, py, s, s); x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(px, py, s, 2); x.fillRect(px, py, 2, s); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(px, py + s - 2, s, 2); x.fillRect(px + s - 2, py, 2, s); })); };
+    draw(A, 14, 13); draw(B, 160, 13);
+    x.fillStyle = '#ff4d5e'; x.font = 'bold 22px sans-serif'; x.fillText('→', 140, 160); x.fillStyle = '#ffc94a'; x.font = 'bold 13px sans-serif'; x.fillText('+4', 142, 140);
+  })();
+
+  document.getElementById('tiles').innerHTML =
+    tile(6, 6, true, 't1', 'left:6%;top:4%;transform:rotate(-8deg)') +
+    tile(6, 3, false, 't2', 'left:30%;top:34%') +
+    tile(3, 5, false, 't3', 'left:58%;top:12%;transform:rotate(10deg)') +
+    tile(5, 1, true, 't4', 'left:74%;top:44%;transform:rotate(-4deg)');
+}
+</script>
+</body>
+</html>

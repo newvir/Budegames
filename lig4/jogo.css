@@ -1,0 +1,21 @@
+:root{--r:#e0453a;--y:#f2c230}
+.l4wrap{padding-top:calc(min(92vw,560px,calc((100dvh - 230px) * 7 / 6)) / 7)}
+.l4{--w:min(92vw,560px,calc((100dvh - 230px) * 7 / 6));width:var(--w);display:grid;grid-template-columns:repeat(7,1fr);gap:0;padding:1.6%;border-radius:18px;background:linear-gradient(160deg,#2f6fe0,#1d4fb3);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 6px 0 #143a85,0 24px 40px rgba(0,0,0,.5);position:relative}
+.l4 .col{position:relative;display:grid;grid-template-rows:repeat(6,1fr);border:0;background:none;padding:0;cursor:default;border-radius:12px}
+.l4.can .col{cursor:pointer}
+.l4.can .col:hover{background:rgba(255,255,255,.1)}
+.hole{aspect-ratio:1;display:grid;place-items:center;position:relative}
+.hole::before{content:"";position:absolute;inset:9%;border-radius:50%;background:#0b1d40;box-shadow:inset 0 4px 8px rgba(0,0,0,.6)}
+.disc{position:relative;width:82%;aspect-ratio:1;border-radius:50%;z-index:1;display:block}
+.disc.r{background:radial-gradient(circle at 35% 30%,#ff8a7d,var(--r) 45%,#a3271f);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 0 0 5px rgba(0,0,0,.08)}
+.disc.y{background:radial-gradient(circle at 35% 30%,#fff0a8,var(--y) 45%,#b88a10);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 0 0 5px rgba(0,0,0,.07)}
+.disc.fall{animation:fall calc(.12s + var(--fall) * .05s) cubic-bezier(.5,0,1,1)}
+@keyframes fall{from{transform:translateY(calc(var(--fall) * -112%))}}
+.disc.win{animation:winp .9s ease-in-out infinite;box-shadow:0 0 0 4px #fff,0 0 18px #fff}
+@keyframes winp{50%{transform:scale(.86)}}
+.col .prev{position:absolute;left:0;right:0;top:calc(-100% / 6 - 2px);aspect-ratio:1;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:none}
+.l4.can .col:hover .prev{opacity:.75}
+.l4cap{display:grid;grid-template-columns:repeat(7,1fr);width:74%;padding:2%;border-radius:14px;background:linear-gradient(160deg,#2f6fe0,#1d4fb3);box-shadow:0 6px 0 #143a85,0 18px 30px rgba(0,0,0,.45)}
+.l4cap i{aspect-ratio:1;margin:9%;border-radius:50%;background:#0b1d40}
+.l4cap i.r{background:radial-gradient(circle at 35% 30%,#ff8a7d,var(--r) 45%,#a3271f)}
+.l4cap i.y{background:radial-gradient(circle at 35% 30%,#fff0a8,var(--y) 45%,#b88a10)}
