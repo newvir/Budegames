@@ -143,6 +143,8 @@ footer p{margin:0}
 .fbd.b{background:radial-gradient(circle,#eaf2ff 0 52%,#2766d1 54%)}
 .fbball{position:absolute;left:52%;top:46%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ccc);box-shadow:1px 2px 0 rgba(0,0,0,.35)}
 .game.fbt .art{background:radial-gradient(ellipse at 50% 45%,#1d8455,#0f5a37 60%,#0a3f27)}
+
+.game.mus .art{background:radial-gradient(ellipse at 50% 45%,#5aa7d0,#2c6f97 60%,#1b4a68)}
 </style>
 </head>
 <body>
@@ -242,6 +244,15 @@ footer p{margin:0}
         <p>Mire, puxe e solte: cinco botões de cada lado, uma bola e muita tabela. Quem fizer os gols primeiro leva.</p>
         <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 1 contra 1</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
         <span class="play"><i class="fa-solid fa-play"></i> Jogar Futebol de Botão</span>
+      </div>
+    </a>
+    <a class="game mus" href="musashi/index.html" aria-label="Jogar Musashi e os 16 Policiais">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 260 170" style="width:84%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="2" y="2" width="256" height="166" rx="14" fill="#e9d3a6"/><g stroke="#7a5532" stroke-width="2.5" fill="none"><path d="M20 20h120v120H20zM20 50h120M20 80h120M20 110h120M50 20v120M80 20v120M110 20v120M20 20l120 120M140 20L20 140M20 80l60-60 60 60-60 60z"/><path d="M140 80l50-45v90zM190 35v90M190 80h50M240 20v120M140 80h100M190 35l50 45-50 45"/></g><circle cx="20" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="80" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="110" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="50" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="80" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="110" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="80" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="110" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="50" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="110" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="80" cy="80" r="15" fill="#e9a23b" stroke="#7a1f1f" stroke-width="4"/><text x="80" y="86" text-anchor="middle" font-size="16">😎</text></svg></div>
+      <div class="info">
+        <h2>Musashi e os 16 Policiais</h2>
+        <p>O clássico japonês Juroku Musashi: um espadachim contra dezesseis policiais. Cerque o Musashi ou fure o cerco capturando aos pares.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 1 contra 1</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs até impossível</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Musashi</span>
       </div>
     </a>
   </main>
@@ -368,7 +379,7 @@ footer p{margin:0}
 <script>
 {
   // nome compartilhado entre os jogos
-  const KEYS = ['jogos-nome', 'qc_name', 'domino-nome', 'damas-nome', 'blocos-nome', 'truco-nome', 'ludo-nome', 'naval-nome', 'lig4-nome', 'velha-nome', 'ppt-nome', 'forca-nome', 'trilha-nome', 'minado-nome', 'burro-nome', 'pife-nome', 'fodinha-nome', 'sueca-nome', 'buraco-nome', 'botao-nome'];
+  const KEYS = ['jogos-nome', 'qc_name', 'domino-nome', 'damas-nome', 'blocos-nome', 'truco-nome', 'ludo-nome', 'naval-nome', 'lig4-nome', 'velha-nome', 'ppt-nome', 'forca-nome', 'trilha-nome', 'minado-nome', 'burro-nome', 'pife-nome', 'fodinha-nome', 'sueca-nome', 'buraco-nome', 'botao-nome', 'musashi-nome'];
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const inp = document.getElementById('nome'), saved = document.getElementById('saved');
   inp.value = KEYS.map(get).find(Boolean) || '';

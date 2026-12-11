@@ -18,7 +18,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=SITE)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{srv.server_address[1]}/'
 # quantos humanos (abas) e robôs por jogo
-SETUP = {'velha': (2, 0), 'lig4': (2, 0), 'naval': (2, 0), 'ludo': (2, 1), 'truco': (2, 2), 'ppt': (2, 0), 'forca': (2, 1), 'trilha': (2, 0), 'minado': (2, 1), 'burro': (2, 1), 'pife': (2, 1), 'fodinha': (2, 2), 'sueca': (2, 2), 'buraco': (2, 0), 'botao': (2, 0)}
+SETUP = {'velha': (2, 0), 'lig4': (2, 0), 'naval': (2, 0), 'ludo': (2, 1), 'truco': (2, 2), 'ppt': (2, 0), 'forca': (2, 1), 'trilha': (2, 0), 'minado': (2, 1), 'burro': (2, 1), 'pife': (2, 1), 'fodinha': (2, 2), 'sueca': (2, 2), 'buraco': (2, 0), 'botao': (2, 0), 'musashi': (2, 0)}
 CFG = {'truco': ('modo', 'mineiro'), 'buraco': ('meta', '600'), 'pife': ('meta', '1')}
 report = {}
 
@@ -69,6 +69,9 @@ def click_move(pg, gid, m, gi):
         else:
             card(pg, f'.chand .bc[data-c="{m["c"]}"]'); pg.wait_for_timeout(60)
             pg.click('#pBater' if a == 'bater' else '#pDesc', timeout=3000)
+    elif gid == 'musashi':
+        if gi == 0: pg.locator(f'.mtoque [data-k="{m["de"]}"]').click(force=True, timeout=3000); pg.wait_for_timeout(80)
+        pg.locator(f'.mtoque [data-k="{m["para"]}"]').click(force=True, timeout=3000)
     elif gid == 'botao':
         pg.wait_for_function('() => window.__fb && !window.__fb.anim && window.__fb.v.phase === "mira"', timeout=15000)
         S = pg.evaluate('''m => { const S = window.__fb, v = S.v, p = v.pos[m.k], sp = Math.sqrt(m.vx * m.vx + m.vy * m.vy), pw = sp / 2300, dl = pw * 32 * 4.6 + 16, dx = m.vx / sp, dy = m.vy / sp;

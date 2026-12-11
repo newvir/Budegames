@@ -36,4 +36,19 @@
 .fbd{position:absolute;left:var(--x);top:var(--y);width:13%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;box-shadow:2px 3px 0 rgba(0,0,0,.3)}
 .fbd.r{background:radial-gradient(circle,#fff3e8 0 52%,#d63a2f 54%)}.fbd.b{background:radial-gradient(circle,#eaf2ff 0 52%,#2766d1 54%)}
 .fbball{position:absolute;left:52%;top:46%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ccc);box-shadow:1px 2px 0 rgba(0,0,0,.35)}
-@media(max-width:600px){.fbside small{display:none}.fbmid{min-width:70px}.fbtime{width:70px}.fbwrap{height:max(360px,calc(100dvh - 300px))}}
+@media(max-width:600px){.fbside small{display:none}.fbmid{min-width:70px}.fbtime{width:70px}}
+.fbfl{font-size:13px;color:var(--mute,#9fb1a6)}
+.fbfb{display:grid;justify-items:center;gap:1px;padding:3px 5px;border-radius:9px;border:2px solid transparent;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.fbfb svg{width:42px;height:28px}.fbfb rect{fill:#2e8f3c;stroke:rgba(255,255,255,.6);stroke-width:1.5}.fbfb circle{fill:#ffd24a}
+.fbfb.on{border-color:var(--gold);background:rgba(233,184,74,.15)}
+.fbdica{flex-basis:100%;text-align:center;font-size:13px}
+.fbforms{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.fbvol{display:grid;gap:14px}.fbvol label{display:grid;gap:6px}.fbvol label span{display:flex;gap:8px;align-items:center}.fbvol label b{margin-left:auto}
+.fbvol input[type=range]{width:100%;accent-color:var(--gold)}
+.fbvol .fbchk{display:flex;gap:8px;align-items:center}
+.fbfb span{font-size:11px;white-space:nowrap}
+.fbmeu{display:grid;gap:10px}.fbmeu small{display:block;font-size:12px;color:var(--mute,#9fb1a6);margin-bottom:4px}
+.fbmeuprev{display:flex;gap:12px;align-items:center}.fbmeuprev img{width:64px;height:64px}.fbmeuprev input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+.fbcores{display:flex;flex-wrap:wrap;gap:6px}.fbcor{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}.fbcor.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.fbsims{display:flex;flex-wrap:wrap;gap:6px}.fbsim{padding:2px;border-radius:50%;border:2px solid transparent;background:none;cursor:pointer}.fbsim img{width:40px;height:40px;display:block}.fbsim.on{border-color:var(--gold)}
+.fbform span{font-size:12px}

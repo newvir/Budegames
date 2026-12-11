@@ -71,6 +71,10 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 .pchip.away{opacity:.6}
 .mstatus{font-family:"Barlow Condensed";font-weight:700;font-size:22px;text-align:center;min-height:30px}
 .mstatus.me{color:var(--gold)}
+.mstatus.me{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 auto;padding:5px 16px;border-radius:999px;background:rgba(233,184,74,.14);border:2px solid var(--gold);animation:mturn 1.6s ease-in-out infinite}
+.mstatus .mvz{background:var(--gold);color:#2a1a04;border-radius:999px;padding:1px 10px;font-size:18px;letter-spacing:.04em;white-space:nowrap}
+.mstatus.pop{animation:mstpop .5s cubic-bezier(.2,1.6,.4,1),mturn 1.6s ease-in-out .5s infinite}
+@keyframes mstpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 #mArea{width:100%;display:grid;justify-items:center}
 .macts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .mside{display:grid;gap:12px;align-content:start}
@@ -92,5 +96,5 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 .mturn.pop{animation:mturnpop .5s cubic-bezier(.2,1.6,.4,1),mturn 1.6s ease-in-out .5s infinite}
 @keyframes mturn{50%{box-shadow:0 0 0 7px rgba(233,184,74,.3),0 8px 24px rgba(0,0,0,.45)}}
 @keyframes mturnpop{0%{transform:translateX(-50%) scale(.5);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
-body.mvez{padding-bottom:58px}
 body.mvez .toast{bottom:calc(64px + env(safe-area-inset-bottom))}
+@media(max-width:600px){.mstatus{font-size:18px;min-height:0}.mstatus.me{padding:3px 12px;gap:6px}.mstatus .mvz{font-size:15px;padding:0 8px}}

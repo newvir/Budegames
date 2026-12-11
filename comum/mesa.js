@@ -23,7 +23,7 @@
 const Mesa = (() => {
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const LV = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' };
+  const LV = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', impossivel: 'Impossível' }; // 'impossível' só nos jogos que listam em roboNiveis
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
   const newCode = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
@@ -116,7 +116,7 @@ const Mesa = (() => {
   function addBot(k, lvl) {
     const names = D.robos || ['Robô Zé', 'Robô Dita', 'Robô Tião', 'Robô Nena', 'Robô Biu', 'Robô Cida', 'Robô Lula', 'Robô Teco'];
     const used = H.people.map(p => p.name);
-    const p = { pid: 'bot-' + Math.random().toString(36).slice(2, 8), name: names.find(n => !used.includes(n)) || 'Robô', bot: true, lvl: LV[lvl] ? lvl : 'medio' };
+    const p = { pid: 'bot-' + Math.random().toString(36).slice(2, 8), name: names.find(n => !used.includes(n)) || 'Robô', bot: true, lvl: LV[lvl] && (lvl !== 'impossivel' || (D.roboNiveis || []).some(x => x[0] === lvl)) ? lvl : 'medio' };
     H.people.push(p); H.seats[k] = p.pid; sync();
   }
   function sendErr(pid, msg) { if (pid === PID) return toast(msg); const p = person(pid); if (p && p.conn && p.conn.open) try { p.conn.send({ t: 'err', msg }); } catch (e) { } }
@@ -225,9 +225,9 @@ const Mesa = (() => {
   const TITULO0 = typeof document !== 'undefined' ? document.title : '';
   function avisoVez(mine, txt, chegou) {
     const b = $('#mTurn'); if (!b) return;
-    b.hidden = !mine; b.querySelector('span').textContent = txt; document.body.classList.toggle('mvez', mine);
+    b.hidden = true; document.body.classList.remove('mvez'); // o aviso agora é o próprio status (em destaque), sem nada por cima do jogo
     document.title = mine ? '● Sua vez · ' + TITULO0 : TITULO0;
-    if (chegou && mine) { som('vez'); try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { } b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    if (chegou && mine) { som('vez'); try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { } const st = $('#mStatus'); if (st) { st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); } }
   }
   /* o texto que a pessoa está digitando sobrevive ao redesenho */
   function guardaTexto(area) {
@@ -241,6 +241,18 @@ const Mesa = (() => {
       if (keep.vals[key] && !el.value) el.value = keep.vals[key];
       if (keep.foco && keep.foco.key === key && !el.disabled) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.foco.s, keep.foco.e); } catch (e) { } }
     });
+  }
+  /* o jogo cabe na tela sem rolar: se a mesa for mais alta que o espaço, ela encolhe (zoom) */
+  function caber() {
+    const area = $('#mArea'); if (!area || !V || !V.g) return; if (D.semCaber) return;
+    area.style.zoom = ''; const r = area.getBoundingClientRect(); if (!r.height) return;
+    const acts = $('#mActs'), ah = acts && acts.offsetHeight ? acts.offsetHeight + 10 : 0;
+    const top = r.top + (window.scrollY || 0), livre = innerHeight - top - ah - 12;
+    let z = Math.max(.55, Math.min(1, livre / r.height));
+    if (z < .995) area.style.zoom = z.toFixed(3);
+    // confere de verdade: se a mesa ainda passa do fundo da tela, encolhe mais um pouco
+    for (let k = 0; k < 3 && z > .55; k++) { const mm = $('.mmain').getBoundingClientRect().bottom + (window.scrollY || 0) - (window.scrollY || 0), sobra = mm - innerHeight - (window.scrollY ? 0 : 0); if (sobra <= 1) break;
+      const h = area.getBoundingClientRect().height; z = Math.max(.55, z * (h - sobra - 4) / h); area.style.zoom = z.toFixed(3); }
   }
   function toast(s) { const t = $('#mToast'); if (!t) return; t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
   let freshState = false, lastDrawn = null, endAt = 0, endT = null, turnWas = false;
@@ -259,6 +271,7 @@ const Mesa = (() => {
   const nomes = () => V && V.g ? V.g.seats.map(pid => { const p = V.people.find(x => x.pid === pid); return p ? p.name : '?'; }) : [];
   function render() {
     const ph = !V ? 'home' : !V.g ? 'lobby' : 'game';
+    if (ph !== render._ph) { render._ph = ph; try { window.scrollTo(0, 0); } catch (e) { } } // mudou de tela (sala → jogo): volta para o topo
     $('#mHome').hidden = ph !== 'home'; $('#mLobby').hidden = ph !== 'lobby'; $('#mGame').hidden = ph !== 'game';
     if (ph !== 'game') $('#mEnd').hidden = true
     if (ph !== 'game') { const b = $('#mTurn'); if (b) b.hidden = true; document.body.classList.remove('mvez'); document.title = TITULO0; }
@@ -272,7 +285,7 @@ const Mesa = (() => {
       const p = pid && V.people.find(x => x.pid === pid); let acts = '';
       if (!p) {
         if (mine < 0) acts += `<button class="btn sm gold" data-sit="${k}"><i class="fa-solid fa-chair"></i> Sentar</button>`;
-        if (isH && !D.semRobo) acts += `<select data-lvlfor="${k}" aria-label="Nível do robô"><option value="facil">Robô fácil</option><option value="medio" selected>Robô médio</option><option value="dificil">Robô difícil</option></select><button class="btn sm" data-bot="${k}"><i class="fa-solid fa-robot"></i> Robô</button>`;
+        if (isH && !D.semRobo) acts += `<select data-lvlfor="${k}" aria-label="Nível do robô">${(D.roboNiveis || [['facil', 'Robô fácil'], ['medio', 'Robô médio'], ['dificil', 'Robô difícil']]).map(([v, t]) => `<option value="${v}" ${v === 'medio' ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn sm" data-bot="${k}"><i class="fa-solid fa-robot"></i> Robô</button>`;
       } else {
         if (pid === V.me) acts += `<button class="btn sm" data-stand><i class="fa-solid fa-person-walking-arrow-right"></i> Levantar</button>`;
         else if (isH) acts += `<button class="btn sm red" data-free="${k}" aria-label="Tirar da cadeira"><i class="fa-solid fa-xmark"></i></button>`;
@@ -296,7 +309,7 @@ const Mesa = (() => {
     $('#mStrip').innerHTML = G.seats.map((pid, i) => { const p = V.people.find(x => x.pid === pid) || {};
       return `<div class="pchip ${!G.over && G.vez.includes(i) ? 'turn' : ''} ${p.away ? 'away' : ''}"><span class="tag" style="background:${color(i)}">${esc((ns[i] || '?')[0].toUpperCase())}</span><span><b>${esc(ns[i])}</b>${pid === V.me ? ' <span class="mute">(você)</span>' : ''}${p.bot ? ' <i class="fa-solid fa-robot mute"></i>' : ''}${p.away ? ' <span class="mute">· caiu</span>' : ''}${D.extraChip ? D.extraChip(G.v, i) : ''}</span></div>`; }).join('');
     const st = $('#mStatus'), mine = !G.over && G.vez.includes(gi), stTxt = G.over ? fmt(G.over.texto || 'Fim de partida') : D.status(G.v, gi, ns);
-    st.className = 'mstatus' + (mine ? ' me' : ''); st.textContent = stTxt;
+    st.className = 'mstatus' + (mine ? ' me' : ''); st.innerHTML = mine ? `<span class="mvz"><i class="fa-solid fa-hand-pointer"></i> SUA VEZ</span> ${esc(stTxt.replace(/^Sua vez:?\s*/i, ''))}` : esc(stTxt);
     // última jogada (quando o jogo sabe contar)
     const ul = D.ultima && !G.over ? fmt(D.ultima(G.v, ns, gi) || '') : ''; const lastEl = $('#mLast'); lastEl.innerHTML = ul ? `<i class="fa-solid fa-clock-rotate-left"></i> ${esc(ul)}` : ''; lastEl.hidden = !ul;
     avisoVez(mine, stTxt, freshState && prevV && prevV.g && prevV.g.id === G.id && !prevV.g.vez.includes(gi));
@@ -315,7 +328,7 @@ const Mesa = (() => {
     const sc = Object.keys(V.score).map(pid => [pid, V.score[pid]]).sort((x, y) => y[1] - x[1]);
     $('#mScore').innerHTML = sc.map(([pid, s]) => { const p = V.people.find(x => x.pid === pid); const i = G.seats.indexOf(pid); return `<li><span class="tag" style="width:12px;height:12px;border-radius:50%;background:${i >= 0 ? color(i) : '#666'}"></span><span class="nm">${esc(p ? p.name : '?')}</span><span class="pt">${String(s).replace('.5', '½')}</span></li>`; }).join('') || '<li class="mute">Ninguém pontuou ainda.</li>';
     const cb = $('#mChat'); cb.innerHTML = V.chat.map(m => m.sys ? `<div class="mute">${esc(m.text)}</div>` : `<div><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join(''); cb.scrollTop = cb.scrollHeight;
-    renderEnd();
+    renderEnd(); caber();
   }
   function renderEnd() {
     const G = V.g, m = $('#mEnd');
@@ -421,6 +434,9 @@ const Mesa = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mHelp').hidden) $('#mHelp').hidden = true; });
     window.addEventListener('beforeunload', e => { if (S.isHost && H.people.some(p => p.conn && p.conn.open)) { e.preventDefault(); e.returnValue = ''; } });
     let rzT = null; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (V && V.g) renderGame(); }, 150); });
+    window.addEventListener('load', () => { if (V && V.g) caber(); });
+    // o conteúdo do jogo muda de tamanho sozinho (cartas encaixando, imagens, fontes): reencaixa na tela
+    if (typeof ResizeObserver !== 'undefined') { let q = 0; const ro = new ResizeObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; if (V && V.g) caber(); }); }); ro.observe($('#mArea')); ro.observe($('#mStatus')); ro.observe($('#mActs')); }
   }
   function iniciar(def) {
     D = def;

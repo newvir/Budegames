@@ -206,7 +206,7 @@ const Sons = (() => {
     fodinha: [...CARTAS, 'pedra'], burro: CARTAS, uno: [...CARTAS, 'especial', 'bater'], domino: ['misturar', 'puxar', 'peca', 'pecaForte'],
     damas: ['pedra', 'coroa', 'arrastar'], trilha: ['pedra', 'arrastar'], ludo: ['dado', 'agitar', 'passo', 'comer', 'casa', 'pedra'],
     lig4: ['ficha'], velha: ['giz'], forca: ['giz', 'rangido'], ppt: ['virar', 'pecaForte', 'pedra'],
-    naval: ['tiro', 'agua', 'explosao', 'afundou', 'sonar', 'pedra'], botao: [], minado: ['abrir', 'cascata', 'bandeira', 'explosao'], blocos: ['explosao']
+    naval: ['tiro', 'agua', 'explosao', 'afundou', 'sonar', 'pedra'], botao: [], musashi: ['pedra', 'comer', 'arrastar'], minado: ['abrir', 'cascata', 'bandeira', 'explosao'], blocos: ['explosao']
   };
   const COMUNS = ['clique', 'vez', 'entrou', 'saiu', 'inicio', 'ponto', 'vitoria', 'certo', 'ko'];
   const BUF = {}, ultimo = {}, FONTE = {};
@@ -255,7 +255,7 @@ const Sons = (() => {
   /* ---------- música de fundo (comum/musica/<jogo>.mp3) ---------- */
   const MUSICAS = ['truco', 'sueca', 'buraco', 'pife', 'fodinha', 'burro', 'domino', 'damas', 'trilha', 'forca', 'velha', 'ludo', 'lig4', 'ppt', 'uno', 'naval', 'minado', 'blocos'];
   let MUS = null, musEl = null;
-  const MUSICA_DE = { botao: 'domino' }; // jogos sem faixa própria usam a de outro (samba no futebol)
+  const MUSICA_DE = { botao: 'domino', musashi: 'damas' }; // jogos sem faixa própria usam a de outro (samba no futebol)
   const FAIXA = MUSICA_DE[JOGO] || JOGO;
   const temMusica = () => typeof location !== 'undefined' && MUSICAS.includes(FAIXA) && location.protocol !== 'file:';
   function musicaAtualiza() {

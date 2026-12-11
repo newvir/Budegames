@@ -17,6 +17,7 @@ ppt/           Pedra, Papel e Tesoura (melhor de 3, 5 ou 7)
 forca/         Forca, de 2 a 8 jogadores (palavra da turma ou sorteada)
 trilha/        Trilha (moinho), 2 jogadores
 minado/        Campo Minado em Duelo, de 2 a 4 jogadores ao mesmo tempo
+musashi/       Musashi e os 16 Policiais (Juroku Musashi): robôs fácil, médio, difícil e impossível
 botao/         Futebol de Botão: 5 botões de cada lado, física de verdade e robôs
 buraco/        Buraco: 1 contra 1 ou em duplas, com morto, canastras e robôs
 sueca/         Sueca: 4 jogadores em duplas, trunfo virado

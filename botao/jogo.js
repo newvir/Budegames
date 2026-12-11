@@ -6,21 +6,46 @@
   const W = 1000, H = 600, GT = 215, GB = 385, GD = 60;   // campo, boca do gol (y), fundo do gol
   const RD = 32, RB = 15, MB = .45, RP = 6;              // raio do botão, da bola, massa da bola, raio da trave
   const DT = 1 / 240, MAXS = 240 * 11, VMAX = 2300;
-  const KD = .9915, KB = .9922, FR = 42, STOP = 5;        // atrito
+  const STOP = 5;
+  // cada arena tem o seu atrito: no gelo tudo desliza, na areia a bola morre rápido
+  const FIS = {
+    grama: { kd: .9915, kb: .9922, fr: 42, pa: .7 }, quadra: { kd: .9926, kb: .9932, fr: 34, pa: .72 }, salao: { kd: .9922, kb: .9928, fr: 38, pa: .74 },
+    varzea: { kd: .9895, kb: .9898, fr: 62, pa: .62 }, praia: { kd: .9862, kb: .9868, fr: 85, pa: .55 }, gelo: { kd: .9973, kb: .9976, fr: 9, pa: .86 },
+    noite: { kd: .9915, kb: .9922, fr: 42, pa: .7 }
+  };
   const POSTS = [[0, GT], [0, GB], [W, GT], [W, GB]];
+  // formações (as mesmas do Soccer Stars, com o gol à esquerda e o meio-campo em x = 500)
   const FORMS = {
-    '2-1-2': { n: 'Clássica 2-1-2', p: [[95, 190], [95, 410], [225, 300], [365, 160], [365, 440]] },
-    '3-1-1': { n: 'Retranca 3-1-1', p: [[75, 160], [75, 300], [75, 440], [215, 300], [370, 300]] },
-    '2-2-1': { n: 'Equilíbrio 2-2-1', p: [[95, 200], [95, 400], [250, 170], [250, 430], [385, 300]] },
-    '1-2-2': { n: 'Ataque 1-2-2', p: [[110, 300], [240, 175], [240, 425], [380, 200], [380, 400]] }
+    'teia': { n: 'Teia 2-1-2', p: [[106, 222], [106, 378], [280, 300], [417, 115], [417, 485]] },
+    'balanca': { n: 'Balança 2-1-2', p: [[121, 395], [121, 495], [258, 297], [394, 112], [394, 213]] },
+    'onda': { n: 'Onda 2-3-0', p: [[144, 190], [144, 390], [300, 75], [300, 295], [300, 510]] },
+    'cavaleiro': { n: 'Cavaleiro solitário 4-0-1', p: [[87, 189], [125, 258], [125, 342], [87, 411], [455, 300]] },
+    'batedor': { n: 'Batedor 4-0-1', p: [[110, 90], [118, 225], [118, 345], [160, 460], [380, 470]] },
+    'escalao': { n: 'Escalão 4-1-0', p: [[84, 314], [145, 437], [164, 196], [225, 314], [302, 196]] },
+    'parede': { n: 'Parede dupla 2-0-3', p: [[84, 230], [84, 353], [397, 90], [397, 297], [397, 493]] },
+    'aco': { n: 'Paredes de aço 2-0-3', p: [[85, 258], [85, 336], [400, 174], [400, 297], [400, 420]] },
+    'divisao': { n: 'Divisão 2-0-3', p: [[84, 235], [145, 291], [371, 353], [371, 449], [371, 538]] },
+    'garfo': { n: 'Garfo 1-2-2', p: [[64, 297], [220, 213], [220, 381], [371, 213], [371, 381]] },
+    'mariposa': { n: 'Mariposa 0-5-0', p: [[320, 90], [258, 196], [300, 300], [258, 404], [320, 510]] },
+    'vanguarda': { n: 'Vanguarda 2-3-0', p: [[140, 75], [258, 235], [258, 365], [330, 300], [140, 525]] },
+    'tartaruga': { n: 'Tartaruga 5-0-0', p: [[80, 150], [120, 222], [138, 300], [120, 378], [80, 450]] }
   };
   const TIMES = [
     { n: 'Vermelhos', a: '#d63a2f', b: '#fff3e8', s: 'estrela' }, { n: 'Azuis', a: '#2766d1', b: '#eaf2ff', s: 'estrela' },
     { n: 'Raio', a: '#f2c230', b: '#1d2a6b', s: 'raio' }, { n: 'Realeza', a: '#7b3fc4', b: '#f7d35a', s: 'coroa' },
     { n: 'Fogo', a: '#ef6a1f', b: '#ffe08a', s: 'chama' }, { n: 'Doce', a: '#ff6fa8', b: '#ffffff', s: 'coracao' },
     { n: 'Esmeralda', a: '#169c62', b: '#e9ffe9', s: 'losango' }, { n: 'Muralha', a: '#4a5566', b: '#e2e8f0', s: 'escudo' },
-    { n: 'Maré', a: '#14a3c7', b: '#e6fbff', s: 'onda' }, { n: 'Caveira', a: '#1d1d22', b: '#f5f5f5', s: 'caveira' }
+    { n: 'Maré', a: '#14a3c7', b: '#e6fbff', s: 'onda' }, { n: 'Caveira', a: '#1d1d22', b: '#f5f5f5', s: 'caveira' },
+    { n: 'Budegames', a: '#e9b84a', b: '#f5a742', s: 'mascote' }, { n: 'Bodega', a: '#6b3e1f', b: '#f5a742', s: 'mascote' },
+    { n: 'Lua Cheia', a: '#1e2a5a', b: '#f7e9a0', s: 'lua' }, { n: 'Boleiros', a: '#111111', b: '#ffffff', s: 'bola' },
+    { n: 'Alvo', a: '#c62828', b: '#ffffff', s: 'alvo' }, { n: 'Trevo', a: '#0f7a3d', b: '#f4f1d0', s: 'trevo' }
   ];
+  // monte o seu botão: cores e símbolos que dá para escolher
+  const PALETA = ['#d63a2f', '#ef6a1f', '#f2c230', '#e9b84a', '#169c62', '#0f7a3d', '#14a3c7', '#2766d1', '#1e2a5a', '#7b3fc4', '#ff6fa8', '#6b3e1f', '#4a5566', '#1d1d22', '#ffffff', '#f5a742'];
+  const SIMBOLOS = ['mascote', 'estrela', 'raio', 'coroa', 'chama', 'coracao', 'losango', 'escudo', 'onda', 'caveira', 'lua', 'bola', 'alvo', 'trevo'];
+  const getT = x => x && typeof x === 'object' ? x : TIMES[x] || TIMES[0];
+  const MASC = typeof Image !== 'undefined' ? new Image() : null;
+  if (MASC) { MASC.onload = () => { if (typeof window !== 'undefined' && window.__fb) { window.__fb.dirty = true; window.__fb.key = null; } }; MASC.src = 'mascote.png'; }
   const team = k => k === 0 ? -1 : k <= 5 ? 0 : 1;          // 0 = bola, 1..5 time 0, 6..10 time 1
   function kickoff(forms) {
     const pos = [[W / 2, H / 2]];
@@ -29,7 +54,8 @@
   }
 
   /* ================= FÍSICA ================= */
-  function simular(pos, shot, rec) {
+  function simular(pos, shot, rec, arena) {
+    const F = FIS[arena] || FIS.grama, KD = F.kd, KB = F.kb, FR = F.fr, PA = F.pa;
     const B = pos.map((p, k) => ({ x: p[0], y: p[1], vx: 0, vy: 0, r: k ? RD : RB, im: k ? 1 : 1 / MB, k }));
     B[shot.k].vx = shot.vx; B[shot.k].vy = shot.vy;
     const ev = [], fr = rec ? [] : null; let gol = -1, tail = 0, step = 0;
@@ -38,10 +64,10 @@
       for (let i = 0; i < N; i++) { const b = B[i]; b.x += b.vx * DT; b.y += b.vy * DT; }
       // paredes e gols
       for (let i = 0; i < N; i++) {
-        const b = B[i], r = b.r, band = b.y > GT && b.y < GB;
+        const b = B[i], r = b.r, band = i === 0 && b.y > GT && b.y < GB; // só a bola entra no gol: para os botões a boca do gol é parede
         if (!band) {
-          if (b.x < r) { b.x = r; if (b.vx < 0) { if (rec && b.vx < -120) ev.push([step, 'tabela', -b.vx]); b.vx = -b.vx * .7; } }
-          else if (b.x > W - r) { b.x = W - r; if (b.vx > 0) { if (rec && b.vx > 120) ev.push([step, 'tabela', b.vx]); b.vx = -b.vx * .7; } }
+          if (b.x < r) { b.x = r; if (b.vx < 0) { if (rec && b.vx < -120) ev.push([step, 'tabela', -b.vx]); b.vx = -b.vx * PA; } }
+          else if (b.x > W - r) { b.x = W - r; if (b.vx > 0) { if (rec && b.vx > 120) ev.push([step, 'tabela', b.vx]); b.vx = -b.vx * PA; } }
         } else {
           if (b.x < -GD + r) { b.x = -GD + r; if (b.vx < 0) { if (rec && b.vx < -120) ev.push([step, 'rede', -b.vx]); b.vx = -b.vx * .3; } }
           else if (b.x > W + GD - r) { b.x = W + GD - r; if (b.vx > 0) { if (rec && b.vx > 120) ev.push([step, 'rede', b.vx]); b.vx = -b.vx * .3; } }
@@ -50,8 +76,8 @@
           if (b.y < GT + r) { b.y = GT + r; if (b.vy < 0) b.vy = -b.vy * .3; }
           else if (b.y > GB - r) { b.y = GB - r; if (b.vy > 0) b.vy = -b.vy * .3; }
         }
-        if (b.y < r) { b.y = r; if (b.vy < 0) { if (rec && b.vy < -120) ev.push([step, 'tabela', -b.vy]); b.vy = -b.vy * .7; } }
-        else if (b.y > H - r) { b.y = H - r; if (b.vy > 0) { if (rec && b.vy > 120) ev.push([step, 'tabela', b.vy]); b.vy = -b.vy * .7; } }
+        if (b.y < r) { b.y = r; if (b.vy < 0) { if (rec && b.vy < -120) ev.push([step, 'tabela', -b.vy]); b.vy = -b.vy * PA; } }
+        else if (b.y > H - r) { b.y = H - r; if (b.vy > 0) { if (rec && b.vy > 120) ev.push([step, 'tabela', b.vy]); b.vy = -b.vy * PA; } }
         for (let q = 0; q < 4; q++) { // traves
           const px = POSTS[q][0], py = POSTS[q][1], dx = b.x - px, dy = b.y - py, d2 = dx * dx + dy * dy, rr = r + RP;
           if (d2 < rr * rr && d2 > 1e-9) {
@@ -73,6 +99,8 @@
           if (rec && -vr > 60) ev.push([step, i === 0 ? 'chute' : 'botao', -vr]);
         }
       }
+      // botões nunca ficam dentro do gol (as correções de choque podiam empurrar alguns pixels)
+      for (let i = 1; i < N; i++) { const b = B[i]; if (b.x < b.r) { b.x = b.r; if (b.vx < 0) b.vx = -b.vx * PA; } else if (b.x > W - b.r) { b.x = W - b.r; if (b.vx > 0) b.vx = -b.vx * PA; } }
       // atrito
       let moving = false;
       for (let i = 0; i < N; i++) {
@@ -134,15 +162,15 @@
   function robo(e, i, lvl) {
     const t = i, cs = candidatos(e, t, lvl); if (!cs.length) return toShot({ k: t === 0 ? 3 : 8, dx: t === 0 ? 1 : -1, dy: 0, pw: .5 });
     const noise = { facil: .11, medio: .035, dificil: .012 }[lvl] || .035;
-    const scored = cs.map(c => ({ c, s: avaliar(e, t, simular(e.pos, toShot(c))) })).sort((a, b) => b.s - a.s);
+    const scored = cs.map(c => ({ c, s: avaliar(e, t, simular(e.pos, toShot(c), false, e.campo)) })).sort((a, b) => b.s - a.s);
     let pick = scored[0].c;
     if (lvl === 'facil') pick = scored[Math.floor(Math.random() * Math.max(1, Math.ceil(scored.length * .45)))].c;
     else if (lvl === 'dificil') { // olha a resposta do adversário nos 4 melhores lances
       let best = -1e9;
       for (const { c, s } of scored.slice(0, 4)) {
-        const r = simular(e.pos, toShot(c)); if (r.gol === t) { pick = c; break; }
+        const r = simular(e.pos, toShot(c), false, e.campo); if (r.gol === t) { pick = c; break; }
         const e2 = { pos: r.pos }; let worst = 0;
-        for (const c2 of candidatos(e2, 1 - t, 'facil')) { const r2 = simular(r.pos, toShot(c2)); if (r2.gol === 1 - t) { worst = 1; break; } }
+        for (const c2 of candidatos(e2, 1 - t, 'facil')) { const r2 = simular(r.pos, toShot(c2), false, e.campo); if (r2.gol === 1 - t) { worst = 1; break; } }
         const v = s - worst * 50000; if (v > best) { best = v; pick = c; }
       }
     }
@@ -151,9 +179,13 @@
 
   /* ================= DESENHO ================= */
   const CAMPOS = {
-    grama: { a: '#2e8f3c', b: '#287f35', l: 'rgba(255,255,255,.75)', out: '#1f3d25' },
-    quadra: { a: '#2f9fb3', b: '#2a91a3', l: 'rgba(255,255,255,.8)', out: '#16363f' },
-    varzea: { a: '#b48550', b: '#a97a47', l: 'rgba(255,246,228,.8)', out: '#3d2a18' }
+    grama: { n: 'Gramado', a: '#2e8f3c', b: '#287f35', l: 'rgba(255,255,255,.75)', out: '#1f3d25' },
+    quadra: { n: 'Quadra azul', a: '#2f9fb3', b: '#2a91a3', l: 'rgba(255,255,255,.8)', out: '#16363f' },
+    salao: { n: 'Salão (taco)', a: '#c98d4f', b: '#bd8247', l: 'rgba(255,255,255,.85)', out: '#3a2414' },
+    varzea: { n: 'Várzea (terra)', a: '#b48550', b: '#a97a47', l: 'rgba(255,246,228,.8)', out: '#3d2a18' },
+    praia: { n: 'Praia (areia)', a: '#e8cf94', b: '#e2c787', l: 'rgba(30,110,170,.85)', out: '#2c8fb8' },
+    gelo: { n: 'Gelo (desliza!)', a: '#e9f6fb', b: '#dff1f8', l: 'rgba(200,40,50,.75)', out: '#1d3a52' },
+    noite: { n: 'Neon (noite)', a: '#141a3a', b: '#111633', l: '#3ff2ff', out: '#07091a' }
   };
   function simbolo(c, s, r, cor) {
     c.save(); c.fillStyle = cor; c.strokeStyle = cor; c.beginPath();
@@ -166,6 +198,10 @@
     else if (s === 'coracao') { c.moveTo(0, .9 * r); c.bezierCurveTo(-1.2 * r, .05 * r, -.6 * r, -1 * r, 0, -.35 * r); c.bezierCurveTo(.6 * r, -1 * r, 1.2 * r, .05 * r, 0, .9 * r); c.fill(); }
     else if (s === 'chama') { c.moveTo(0, -r); c.bezierCurveTo(.9 * r, -.2 * r, .75 * r, .95 * r, 0, r); c.bezierCurveTo(-.75 * r, .95 * r, -.8 * r, .05 * r, -.2 * r, -.25 * r); c.bezierCurveTo(-.15 * r, .2 * r, .1 * r, .1 * r, 0, -r); c.fill(); }
     else if (s === 'onda') { c.lineWidth = r * .26; c.lineCap = 'round'; for (const y of [-.45, .05, .55]) { c.beginPath(); c.moveTo(-.85 * r, y * r); c.bezierCurveTo(-.4 * r, (y - .35) * r, -.1 * r, (y + .35) * r, .3 * r, y * r); c.quadraticCurveTo(.6 * r, (y - .25) * r, .85 * r, y * r); c.stroke(); } }
+    else if (s === 'lua') { c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(r * .45, -r * .2, r * .85, 0, Math.PI * 2); c.fill(); c.globalCompositeOperation = 'source-over'; }
+    else if (s === 'bola') { c.lineWidth = r * .14; c.arc(0, 0, r * .9, 0, Math.PI * 2); c.stroke(); const pts = []; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / 5; pts.push([Math.cos(a) * .38, Math.sin(a) * .38]); } c.beginPath(); P(pts); for (const [x, y] of pts) { c.beginPath(); c.moveTo(x * r, y * r); c.lineTo(x * r * 2.3, y * r * 2.3); c.stroke(); } }
+    else if (s === 'alvo') { c.lineWidth = r * .2; for (const rr of [.9, .5]) { c.beginPath(); c.arc(0, 0, r * rr, 0, Math.PI * 2); c.stroke(); } c.beginPath(); c.arc(0, 0, r * .18, 0, Math.PI * 2); c.fill(); }
+    else if (s === 'trevo') { for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(Math.cos(a) * r * .38, Math.sin(a) * r * .38, r * .4, 0, Math.PI * 2); c.fill(); } c.fillRect(-r * .06, 0, r * .12, r); }
     else if (s === 'caveira') { c.arc(0, -.12 * r, .78 * r, 0, Math.PI * 2); c.fill(); c.fillRect(-.42 * r, .4 * r, .84 * r, .5 * r); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(-.3 * r, -.12 * r, .2 * r, 0, Math.PI * 2); c.arc(.3 * r, -.12 * r, .2 * r, 0, Math.PI * 2); c.fill(); c.globalCompositeOperation = 'source-over'; }
     c.restore();
   }
@@ -178,7 +214,10 @@
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
     c.fillStyle = T.b; c.beginPath(); c.arc(0, 0, r * .72, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = r * .06; c.stroke();
-    simbolo(c, T.s, r * .48, T.a);
+    if (T.s === 'mascote') { // o mascote do site no meio do botão
+      if (MASC && MASC.complete && MASC.naturalWidth) { c.save(); c.beginPath(); c.arc(0, 0, r * .7, 0, Math.PI * 2); c.clip(); c.drawImage(MASC, -r * .7, -r * .7, r * 1.4, r * 1.4); c.restore(); }
+      else simbolo(c, 'estrela', r * .48, T.a);
+    } else simbolo(c, T.s, r * .48, T.a === T.b ? shade(T.a, -60) : T.a);
     const h = c.createRadialGradient(-r * .4, -r * .45, 0, -r * .4, -r * .45, r * .9); h.addColorStop(0, 'rgba(255,255,255,.55)'); h.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = h; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
     c.restore();
@@ -197,38 +236,57 @@
     c.restore();
   }
   function campoDraw(c, cp) {
-    const C = CAMPOS[cp] || CAMPOS.grama;
+    const C = CAMPOS[cp] || CAMPOS.grama; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // textura sempre igual
     c.fillStyle = C.out; c.fillRect(-GD - 60, -60, W + 2 * GD + 120, H + 120);
-    // placas de publicidade
-    for (const [x, y] of PLACAS) { c.fillStyle = '#e9b84a'; c.fillRect(x - 150, y - 13, 300, 26); }
-    for (let k = 0; k < 10; k++) { c.fillStyle = k % 2 ? C.a : C.b; c.fillRect(k * W / 10, 0, W / 10, H); }
-    c.strokeStyle = C.l; c.lineWidth = 4;
+    if (cp === 'praia') { c.fillStyle = 'rgba(255,255,255,.25)'; for (let k = 0; k < 40; k++) { c.beginPath(); c.ellipse(-GD - 60 + rnd() * (W + 2 * GD + 120), rnd() < .5 ? -40 + rnd() * 30 : H + 10 + rnd() * 30, 30 + rnd() * 40, 3, 0, 0, Math.PI * 2); c.fill(); } }
+    for (const [x, y] of PLACAS) { c.fillStyle = cp === 'noite' ? '#ff3fd2' : '#e9b84a'; c.fillRect(x - 150, y - 13, 300, 26); }
+    // piso
+    if (cp === 'salao') { // tábuas de madeira
+      for (let y = 0; y < H; y += 30) for (let x = -(y / 30 % 2) * 60; x < W; x += 120) { c.fillStyle = (Math.floor(x / 120 + y / 30) % 3) ? C.a : C.b; c.fillRect(Math.max(0, x), y, Math.min(120, W - Math.max(0, x)), 30); c.strokeStyle = 'rgba(80,40,10,.25)'; c.lineWidth = 1.5; c.strokeRect(Math.max(0, x), y, Math.min(120, W - Math.max(0, x)), 30); }
+    } else if (cp === 'gelo') {
+      const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4fbfe'); g.addColorStop(.5, '#dcf0f8'); g.addColorStop(1, '#eef8fc'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(120,170,200,.35)'; c.lineWidth = 1.2; for (let k = 0; k < 70; k++) { const x = rnd() * W, y = rnd() * H, a = rnd() * 6.28, l = 20 + rnd() * 70; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * .5 + 8, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } // riscos de patins
+      c.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(rnd() * W, rnd() * H, 90, 12, -.5, 0, Math.PI * 2); c.fill(); } // brilho
+    } else if (cp === 'praia' || cp === 'varzea') {
+      c.fillStyle = C.a; c.fillRect(0, 0, W, H);
+      for (let k = 0; k < 900; k++) { c.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(rnd() * W, rnd() * H, 1 + rnd() * 2.5, 0, Math.PI * 2); c.fill(); }
+      if (cp === 'varzea') for (let k = 0; k < 9; k++) { c.fillStyle = 'rgba(70,120,40,.35)'; c.beginPath(); c.ellipse(rnd() * W, rnd() < .5 ? rnd() * 60 : H - rnd() * 60, 30 + rnd() * 40, 12 + rnd() * 10, rnd(), 0, Math.PI * 2); c.fill(); } // tufos de mato
+    } else for (let k = 0; k < 10; k++) { c.fillStyle = k % 2 ? C.a : C.b; c.fillRect(k * W / 10, 0, W / 10, H); }
+    // linhas
+    c.save();
+    if (cp === 'noite') { c.shadowColor = C.l; c.shadowBlur = 14; }
+    c.strokeStyle = C.l; c.fillStyle = C.l; c.lineWidth = cp === 'praia' ? 6 : 4;
     c.strokeRect(2, 2, W - 4, H - 4);
+    if (cp === 'gelo') { c.strokeStyle = 'rgba(40,90,200,.6)'; for (const x of [W / 3, W * 2 / 3]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } c.strokeStyle = C.l; } // linhas azuis do hóquei
     c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke();
     c.beginPath(); c.arc(W / 2, H / 2, 90, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = C.l; c.beginPath(); c.arc(W / 2, H / 2, 6, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(W / 2, H / 2, 6, 0, Math.PI * 2); c.fill();
     for (const s of [0, 1]) {
       const x0 = s ? W : 0, d = s ? -1 : 1;
+      if (cp === 'noite') c.strokeStyle = s ? '#ff3fd2' : '#3ff2ff', c.shadowColor = c.strokeStyle;
       c.strokeRect(Math.min(x0, x0 + d * 150), 140, 150, 320); c.strokeRect(Math.min(x0, x0 + d * 55), 230, 55, 140);
       c.beginPath(); c.arc(x0 + d * 110, H / 2, 6, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.arc(x0 + d * 110, H / 2, 85, s ? Math.PI - .93 : -.93, s ? Math.PI + .93 : .93); c.stroke();
-      // gol com rede
-      const gx = s ? W : -GD;
+    }
+    c.restore();
+    for (const s of [0, 1]) { // gols com rede
+      const x0 = s ? W : 0, gx = s ? W : -GD;
       c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(gx, GT, GD, GB - GT);
       c.save(); c.beginPath(); c.rect(gx, GT, GD, GB - GT); c.clip(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5;
       for (let k = -200; k < 260; k += 12) { c.beginPath(); c.moveTo(gx + k, GT); c.lineTo(gx + k + 200, GB); c.stroke(); c.beginPath(); c.moveTo(gx + k + 200, GT); c.lineTo(gx + k, GB); c.stroke(); }
       c.restore();
-      c.strokeStyle = '#f4f4f4'; c.lineWidth = 6; c.beginPath(); c.moveTo(x0, GT); c.lineTo(s ? W + GD : -GD, GT); c.lineTo(s ? W + GD : -GD, GB); c.lineTo(x0, GB); c.stroke();
-      c.fillStyle = '#ffffff'; for (const y of [GT, GB]) { c.beginPath(); c.arc(x0, y, RP + 1, 0, Math.PI * 2); c.fill(); }
+      c.strokeStyle = cp === 'gelo' ? '#d23a3a' : '#f4f4f4'; c.lineWidth = 6; c.beginPath(); c.moveTo(x0, GT); c.lineTo(s ? W + GD : -GD, GT); c.lineTo(s ? W + GD : -GD, GB); c.lineTo(x0, GB); c.stroke();
+      c.fillStyle = cp === 'gelo' ? '#d23a3a' : '#ffffff'; for (const y of [GT, GB]) { c.beginPath(); c.arc(x0, y, RP + 1, 0, Math.PI * 2); c.fill(); }
     }
   }
+
   const PLACAS = [[250, -22], [750, -22], [250, H + 22], [750, H + 22]];
-  const emblemaURL = (() => { const cache = {}; return t => { if (cache[t]) return cache[t]; if (typeof document === 'undefined') return ''; const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); botaoDraw(c, 46, 46, 40, TIMES[t]); return cache[t] = cv.toDataURL(); }; })();
+  const emblemaURL = (() => { const cache = {}; return t => { const T = getT(t), key = JSON.stringify(T); if (cache[key]) return cache[key]; if (typeof document === 'undefined') return ''; const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); botaoDraw(c, 46, 46, 40, T); const u = cv.toDataURL(); if (T.s !== 'mascote' || (MASC && MASC.complete && MASC.naturalWidth)) cache[key] = u; return u; }; })();
 
   /* ================= REGRAS ================= */
-  function reiniciar(e, quem) { e.pos = kickoff(e.forms); e.turn = quem; e.phase = 'mira'; e.deadline = Date.now() + e.limite * 1000; }
+  function reiniciar(e, quem) { e.atKick = true; e.pos = kickoff(e.forms); e.turn = quem; e.phase = 'mira'; e.deadline = Date.now() + e.limite * 1000; }
   Mesa.iniciar({
-    id: 'botao', titulo: 'Futebol de Botão', prefixo: 'botao-budegames-', somInicio: 'apito', fimEspera: 2800,
+    id: 'botao', titulo: 'Futebol de Botão', prefixo: 'botao-budegames-', somInicio: 'apito', fimEspera: 2800, semCaber: true,
     descricao: 'Mire, puxe e solte: cinco botões de cada lado, uma bola e muita tabela. Quem fizer os gols primeiro leva.',
     cores: ['#d63a2f', '#2766d1'], lugares: { min: 2, max: 2 },
     robos: ['Craque Zé', 'Dona Neném', 'Tião Canela'],
@@ -236,17 +294,19 @@
     config: [
       { k: 'meta', label: 'Vence quem fizer', opcoes: [[2, '2 gols'], [3, '3 gols'], [5, '5 gols'], [1, '1 gol (morte súbita)']], padrao: 2 },
       { k: 'limite', label: 'Tempo para chutar', opcoes: [[15, '15 segundos'], [25, '25 segundos'], [8, '8 segundos (rápido)'], [0, 'Sem limite']], padrao: 15 },
-      { k: 'campo', label: 'Campo', opcoes: [['grama', 'Gramado'], ['quadra', 'Quadra'], ['varzea', 'Várzea (terra)']], padrao: 'grama' }
+      { k: 'campo', label: 'Arena', opcoes: Object.keys(CAMPOS).map(k => [k, CAMPOS[k].n]).concat([['sorteio', 'Sortear a arena']]), padrao: 'grama' }
     ],
     regras: `<li>Cada time tem 5 botões. Na sua vez, <b>toque num botão seu, puxe para trás e solte</b>: ele sai na direção contrária, como um estilingue. Quanto mais puxar, mais forte.</li>
       <li>A vez passa a cada chute. Use os botões para empurrar a bola, tabelar nas paredes e fechar o seu gol.</li>
       <li>Gol vale quando a bola entra inteira. Depois do gol, os times voltam para a formação e quem sofreu dá a saída.</li>
       <li>Se o tempo acabar antes do chute, você perde a vez.</li>
-      <li>Toque em <b>Time e formação</b> para trocar o escudo dos seus botões e a formação (ela vale a partir da próxima saída).</li>`,
+      <li>Botões não entram no gol: só a bola.</li>
+      <li>Cada arena joga diferente: no <b>gelo</b> tudo desliza e quica mais, na <b>areia</b> a bola para rápido, na terra o atrito é maior.</li>
+      <li>Em <b>Time e botões</b> você escolhe um time pronto (tem até o do mascote do Budegames) ou monta o seu: cores, símbolo e nome. A <b>formação</b> (as 13 do Soccer Stars) muda na hora antes do primeiro chute da saída; depois, vale na próxima saída.</li>`,
     capa: `<div class="fbcap"><span class="fbf"></span><span class="fbd r" style="--x:22%;--y:30%"></span><span class="fbd r" style="--x:22%;--y:70%"></span><span class="fbd r" style="--x:40%;--y:50%"></span><span class="fbd b" style="--x:62%;--y:32%"></span><span class="fbd b" style="--x:66%;--y:68%"></span><span class="fbd b" style="--x:80%;--y:50%"></span><span class="fbball"></span></div>`,
     novo(cfg, n, prev) {
-      const e = { meta: +cfg.meta || 2, limite: cfg.limite === undefined ? 15 : +cfg.limite, campo: CAMPOS[cfg.campo] ? cfg.campo : 'grama', score: [0, 0], seq: 0, shots: 0,
-        teams: prev ? prev.teams.slice() : [0, 1], forms: prev ? prev.forms.slice() : ['2-1-2', '2-1-2'], shot: null, from: null, last: null, gol: null, golSeq: 0 };
+      const e = { meta: +cfg.meta || 2, limite: cfg.limite === undefined ? 15 : +cfg.limite, campo: cfg.campo === 'sorteio' ? Object.keys(CAMPOS)[Math.floor(Math.random() * Object.keys(CAMPOS).length)] : CAMPOS[cfg.campo] ? cfg.campo : 'grama', score: [0, 0], seq: 0, shots: 0,
+        teams: prev ? prev.teams.slice() : [0, 1], forms: prev ? prev.forms.slice() : ['teia', 'teia'], shot: null, from: null, last: null, gol: null, golSeq: 0 };
       reiniciar(e, prev ? 1 - prev.kick0 : 0); e.kick0 = e.turn; return e;
     },
     vez: e => e.phase === 'mira' ? [e.turn] : [],
@@ -269,7 +329,12 @@
       if (e.phase === 'over') return 'A partida acabou.';
       if (!m || typeof m !== 'object') return 'Jogada inválida.';
       if (m.a === 'time') { const t = m.t | 0; if (!(t >= 0 && t < TIMES.length) || m.t !== t) return 'Time inválido.'; if (e.teams[1 - i] === t) return 'Esse time já está do outro lado.'; e.teams[i] = t; e.seq++; return; }
-      if (m.a === 'form') { if (!FORMS[m.f]) return 'Formação inválida.'; e.forms[i] = m.f; e.seq++; return; }
+      if (m.a === 'meu') { // botão personalizado
+        const a = String(m.c1 || ''), b = String(m.c2 || ''), sy = String(m.s || ''), nm = String(m.n || 'Meu time').replace(/[<>&"']/g, '').trim().slice(0, 16) || 'Meu time';
+        if (!PALETA.includes(a) || !PALETA.includes(b) || !SIMBOLOS.includes(sy)) return 'Escolha cores e símbolo da lista.';
+        e.teams[i] = { n: nm, a, b, s: sy }; e.seq++; return;
+      }
+      if (m.a === 'form') { if (!FORMS[m.f]) return 'Formação inválida.'; e.forms[i] = m.f; if (e.atKick && e.phase === 'mira') { const k0 = kickoff(e.forms); for (let k = 1; k <= 10; k++) if (team(k) === i) e.pos[k] = k0[k]; } e.seq++; return; } // antes do primeiro chute da saída, já muda em campo
       if (m.a !== 'chute') return 'Jogada inválida.';
       if (e.phase !== 'mira') return 'Espere a bola parar.';
       if (i !== e.turn) return 'Não é a sua vez.';
@@ -277,13 +342,13 @@
       if (!Number.isInteger(k) || team(k) !== i) return 'Escolha um botão do seu time.';
       if (!isFinite(vx) || !isFinite(vy)) return 'Chute inválido.';
       const sp2 = vx * vx + vy * vy; if (sp2 > VMAX * VMAX * 1.0001) return 'Forte demais.'; if (sp2 < 25 * 25) return 'Puxe um pouco mais.';
-      const shot = { k, vx, vy }, r = simular(e.pos, shot);
-      e.from = e.pos; e.pos = r.pos; e.shot = shot; e.shotSeq = (e.shotSeq || 0) + 1; e.shooter = i; e.animMs = Math.round(r.steps * DT * 1000);
+      const shot = { k, vx, vy }, r = simular(e.pos, shot, false, e.campo);
+      e.atKick = false; e.from = e.pos; e.pos = r.pos; e.shot = shot; e.shotSeq = (e.shotSeq || 0) + 1; e.shooter = i; e.animMs = Math.round(r.steps * DT * 1000);
       e.pend = r.gol >= 0 ? r.gol : null; e.phase = 'rola'; e.shots++; e.seq++;
     },
     visao(e) {
       return { pos: e.pos, from: e.from, shot: e.shot, shotSeq: e.shotSeq || 0, shooter: e.shooter, score: e.score, turn: e.turn, phase: e.phase, meta: e.meta, limite: e.limite, campo: e.campo,
-        left: e.phase === 'mira' && e.limite > 0 ? Math.max(0, e.deadline - Date.now()) : 0, teams: e.teams, forms: e.forms, gol: e.gol, seq: e.seq, kickSeq: e.kickSeq || 0, timeout: e.timeout || 0 };
+        atKick: !!e.atKick, left: e.phase === 'mira' && e.limite > 0 ? Math.max(0, e.deadline - Date.now()) : 0, teams: e.teams, forms: e.forms, gol: e.gol, seq: e.seq, kickSeq: e.kickSeq || 0, timeout: e.timeout || 0 };
     },
     fim(e) { if (e.phase !== 'over') return null; if (e.score[0] === e.score[1]) return { vencedores: [], empate: true, texto: `Empate em ${e.score[0]} a ${e.score[1]}.` }; const w = e.score[0] > e.score[1] ? 0 : 1; return { vencedores: [w], texto: `{n${w}} venceu por ${e.score[w]} a ${e.score[1 - w]}!` }; },
     robo,
@@ -307,8 +372,10 @@
     S.flip = myT === 1;
     // placar
     const nm = t => ctx.esc(ctx.nomes[t] || '');
-    S.top.innerHTML = [0, 1].map(t => `<div class="fbside s${t} ${v.turn === t && v.phase === 'mira' ? 'on' : ''}"><img src="${emblemaURL(v.teams[t])}" alt=""><div><b>${nm(t)}</b><small>${TIMES[v.teams[t]].n}</small></div><span class="fbsc">${v.score[t]}</span></div>`).join(`<div class="fbmid"><span>até ${v.meta} gol${v.meta > 1 ? 's' : ''}</span><i class="fbtime"><i></i></i></div>`);
-    S.bar.innerHTML = (me >= 0 ? `<button class="btn sm" data-fb="time"><i class="fa-solid fa-shirt"></i> Time e formação</button>` : '') + `<span class="mute">${v.phase === 'mira' ? (v.turn === me ? 'Toque num botão seu, puxe para trás e solte.' : 'Esperando o chute...') : v.phase === 'rola' ? 'Bola rolando...' : ''}</span>`;
+    S.top.innerHTML = [0, 1].map(t => `<div class="fbside s${t} ${v.turn === t && v.phase === 'mira' ? 'on' : ''}"><img src="${emblemaURL(v.teams[t])}" alt=""><div><b>${nm(t)}</b><small>${getT(v.teams[t]).n}</small></div><span class="fbsc">${v.score[t]}</span></div>`).join(`<div class="fbmid"><span>até ${v.meta} gol${v.meta > 1 ? 's' : ''}</span><i class="fbtime"><i></i></i></div>`);
+    S.bar.innerHTML = (me >= 0 ? `<button class="btn sm" data-fb="time"><i class="fa-solid fa-shirt"></i> Time e botões</button><button class="fbfb" data-fb="form" title="Trocar formação">${svgForm(FORMS[v.forms[me]] || FORMS.teia)}<span>${(FORMS[v.forms[me]] || FORMS.teia).n}</span></button>` : '') + `<button class="btn sm" data-fb="vol"><i class="fa-solid fa-sliders"></i> Volume</button><span class="mute fbdica">${v.phase === 'mira' ? (v.turn === me ? 'Toque num botão seu, puxe para trás e solte.' : 'Esperando o chute...') : v.phase === 'rola' ? 'Bola rolando...' : ''}${v.campo === 'gelo' ? ' · gelo: tudo desliza!' : v.campo === 'praia' ? ' · areia: a bola para rápido' : ''}</span>`;
+    const fb2 = S.bar.querySelector('[data-fb=form]'); if (fb2) fb2.onclick = () => { abrirTimes(S); setTimeout(() => { const f = S.picker.querySelector('.fbforms'); if (f) f.scrollIntoView({ block: 'center' }); }, 30); };
+    const vb = S.bar.querySelector('[data-fb=vol]'); if (vb) vb.onclick = () => abrirVolume(S);
     const tb = S.bar.querySelector('[data-fb=time]'); if (tb) tb.onclick = () => abrirTimes(S);
     // temporizador
     if (S.lastTurnKey !== v.seq + ':' + v.turn) { S.lastTurnKey = v.seq + ':' + v.turn; S.turnEnd = v.left ? performance.now() + v.left : 0; S.turnTotal = v.limite * 1000; }
@@ -316,7 +383,7 @@
     const A = ctx.anterior;
     if (v.shot && v.shotSeq !== S.animSeq && v.from) {
       S.animSeq = v.shotSeq;
-      if (A && A.shotSeq !== v.shotSeq) { const r = simular(v.from, v.shot, true); S.anim = { fr: r.fr, ev: r.ev, t0: performance.now(), done: 0, seq: v.shotSeq }; S.golAt = 0; S.uh = false; ctx.som('botao', { vol: .4 + Math.min(1, Math.sqrt(v.shot.vx * v.shot.vx + v.shot.vy * v.shot.vy) / VMAX) * .6 }); }
+      if (A && A.shotSeq !== v.shotSeq) { const r = simular(v.from, v.shot, true, v.campo); S.anim = { fr: r.fr, ev: r.ev, t0: performance.now(), done: 0, seq: v.shotSeq }; S.golAt = 0; S.uh = false; ctx.som('botao', { vol: .4 + Math.min(1, Math.sqrt(v.shot.vx * v.shot.vx + v.shot.vy * v.shot.vy) / VMAX) * .6 }); }
     }
     if (A && v.gol && (!A.gol || A.gol.seq !== v.gol.seq) && !S.anim && S.golShown !== v.shotSeq) { S.golT = v.gol.t; S.golShown = v.shotSeq; mostraGol(S); } // (se a animação não mostrou)
     if (A && A.kickSeq !== v.kickSeq) ctx.som('apito');
@@ -326,10 +393,12 @@
   }
   function montar(el, ctx) {
     el.innerHTML = `<div class="fb"><div class="fbtop"></div><div class="fbwrap"><canvas></canvas><div class="fbgol" hidden><span>GOL!</span><small></small></div></div><div class="fbbar"></div>
-      <div class="fbpick" hidden><div class="fbpcard"><h3>Seu time</h3><div class="fbteams"></div><h3>Formação <small class="mute">(vale na próxima saída)</small></h3><div class="fbforms"></div><button class="btn gold" data-fb="ok">Pronto</button></div></div></div>`;
-    const S = { root: el.firstChild, cv: el.querySelector('canvas'), top: el.querySelector('.fbtop'), bar: el.querySelector('.fbbar'), golEl: el.querySelector('.fbgol'), picker: el.querySelector('.fbpick'), wrap: el.querySelector('.fbwrap'), dirty: true, drag: null };
+      <div class="fbpick" hidden><div class="fbpcard"><h3>Times prontos</h3><div class="fbteams"></div><h3>Monte o seu botão</h3><div class="fbmeu"></div><h3>Formação <small class="mute">(antes do 1º chute muda na hora; depois, na próxima saída)</small></h3><div class="fbforms"></div><button class="btn gold" data-fb="ok">Pronto</button></div></div>
+      <div class="fbpick fbvolp" hidden><div class="fbpcard"><h3><i class="fa-solid fa-sliders"></i> Volume</h3><div class="fbvol"></div><button class="btn gold" data-fb="okv">Pronto</button></div></div></div>`;
+    const S = { root: el.firstChild, cv: el.querySelector('canvas'), top: el.querySelector('.fbtop'), bar: el.querySelector('.fbbar'), golEl: el.querySelector('.fbgol'), picker: el.querySelector('.fbpick:not(.fbvolp)'), wrap: el.querySelector('.fbwrap'), dirty: true, drag: null };
     S.c = S.cv.getContext('2d'); S.bg = document.createElement('canvas');
     S.picker.querySelector('[data-fb=ok]').onclick = () => S.picker.hidden = true;
+    S.volEl = el.querySelector('.fbvolp'); S.volEl.querySelector('[data-fb=okv]').onclick = () => S.volEl.hidden = true; S.volEl.onclick = ev => { if (ev.target === S.volEl) S.volEl.hidden = true; };
     S.picker.onclick = ev => { if (ev.target === S.picker) S.picker.hidden = true; };
     // mira com o dedo / mouse
     const toWorld = ev => { const r = S.cv.getBoundingClientRect(), p = S.inv.transformPoint(new DOMPoint((ev.clientX - r.left) * S.dpr, (ev.clientY - r.top) * S.dpr)); return [p.x, p.y]; };
@@ -359,20 +428,54 @@
     const v = S.v, bx = v.pos[d.k][0], by = v.pos[d.k][1]; let dx = bx - d.x, dy = by - d.y; const dl = Math.sqrt(dx * dx + dy * dy);
     if (dl < 1) return null; const pw = Math.max(0, Math.min(1, (dl - RD * .5) / (RD * 4.6))); return { dx: dx / dl, dy: dy / dl, pw };
   }
+  const svgForm = F => `<svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3"/>${F.p.map(([x, y]) => `<circle cx="${(x / (W / 2) * 56 + 2).toFixed(1)}" cy="${(y / H * 36 + 2).toFixed(1)}" r="3.4"/>`).join('')}</svg>`;
+  // volume dos efeitos e da música (vale para o site inteiro e fica salvo)
+  function abrirVolume(S) {
+    const P = S.volEl; P.hidden = false; const SN = typeof Sons !== 'undefined' ? Sons : null; if (!SN) return;
+    const ef = Math.round(SN.volume() * 100), mu = SN.volumeMusica ? Math.round(SN.volumeMusica() * 100) : 0;
+    P.querySelector('.fbvol').innerHTML = `<label><span><i class="fa-solid fa-volume-high"></i> Efeitos <b>${ef}%</b></span><input type="range" min="0" max="100" value="${ef}" data-v="ef"></label>` +
+      (SN.volumeMusica ? `<label><span><i class="fa-solid fa-music"></i> Música <b>${mu}%</b></span><input type="range" min="0" max="100" value="${mu}" data-v="mu"></label>` : '') +
+      `<label class="fbchk"><input type="checkbox" data-v="mudo" ${SN.mudo() ? '' : 'checked'}> Som ligado</label>` + (SN.setMusica ? `<label class="fbchk"><input type="checkbox" data-v="mus" ${SN.musica() ? 'checked' : ''}> Música ligada</label>` : '');
+    P.querySelectorAll('input').forEach(inp => inp.oninput = () => {
+      const k = inp.dataset.v;
+      if (k === 'ef') { SN.volume(inp.value / 100); inp.previousElementSibling.querySelector('b').textContent = inp.value + '%'; clearTimeout(P._t); P._t = setTimeout(() => SN.tocar('chute'), 120); }
+      else if (k === 'mu') { SN.volumeMusica(inp.value / 100); inp.previousElementSibling.querySelector('b').textContent = inp.value + '%'; }
+      else if (k === 'mudo') SN.setMudo(!inp.checked); else if (k === 'mus') SN.setMusica(inp.checked);
+    });
+  }
   function abrirTimes(S) { S.picker.hidden = false; preencherTimes(S); }
   function preencherTimes(S) {
     const v = S.v, me = S.ctx.gi; if (me < 0) return;
-    S.picker.querySelector('.fbteams').innerHTML = TIMES.map((T, t) => `<button class="fbteam ${v.teams[me] === t ? 'on' : ''}" data-t="${t}" ${v.teams[1 - me] === t ? 'disabled title="Time do adversário"' : ''}><img src="${emblemaURL(t)}" alt=""><span>${T.n}</span></button>`).join('');
-    S.picker.querySelector('.fbforms').innerHTML = Object.entries(FORMS).map(([k, F]) => `<button class="fbform ${v.forms[me] === k ? 'on' : ''}" data-f="${k}"><svg viewBox="0 0 120 80"><rect x="1" y="1" width="118" height="78" rx="6"/><line x1="60" y1="1" x2="60" y2="79"/>${F.p.map(([x, y]) => `<circle cx="${(x / W * 120).toFixed(1)}" cy="${(y / H * 80).toFixed(1)}" r="5"/>`).join('')}</svg><span>${F.n}</span></button>`).join('');
-    S.picker.querySelectorAll('.fbteam').forEach(b => b.onclick = () => { S.ctx.som('clique'); S.ctx.enviar({ a: 'time', t: +b.dataset.t }); });
-    S.picker.querySelectorAll('.fbform').forEach(b => b.onclick = () => { S.ctx.som('clique'); S.ctx.enviar({ a: 'form', f: b.dataset.f }); });
+    const P = S.picker, st = S.meu || (S.meu = (() => { const T = getT(v.teams[me]); return { c1: PALETA.includes(T.a) ? T.a : PALETA[0], c2: PALETA.includes(T.b) ? T.b : '#ffffff', s: T.s, n: typeof v.teams[me] === 'object' ? T.n : 'Meu time' }; })());
+    const mine = v.teams[me], other = v.teams[1 - me];
+    P.querySelector('.fbteams').innerHTML = TIMES.map((T, t) => `<button class="fbteam ${mine === t ? 'on' : ''}" data-t="${t}" ${other === t ? 'disabled title="Time do adversário"' : ''}><img src="${emblemaURL(t)}" alt=""><span>${T.n}</span></button>`).join('');
+    const prev = { n: st.n, a: st.c1, b: st.c2, s: st.s };
+    P.querySelector('.fbmeu').innerHTML = `<div class="fbmeuprev"><img src="${emblemaURL(prev)}" alt=""><input type="text" maxlength="16" value="${S.ctx.esc(st.n)}" aria-label="Nome do time" id="fbNome"></div>
+      <div><small>Cor de fora</small><div class="fbcores">${PALETA.map(c => `<button class="fbcor ${st.c1 === c ? 'on' : ''}" data-c1="${c}" style="background:${c}" aria-label="cor ${c}"></button>`).join('')}</div></div>
+      <div><small>Cor de dentro</small><div class="fbcores">${PALETA.map(c => `<button class="fbcor ${st.c2 === c ? 'on' : ''}" data-c2="${c}" style="background:${c}" aria-label="cor ${c}"></button>`).join('')}</div></div>
+      <div><small>Símbolo</small><div class="fbsims">${SIMBOLOS.map(y => `<button class="fbsim ${st.s === y ? 'on' : ''}" data-s="${y}" title="${y === 'mascote' ? 'Mascote do Budegames' : y}"><img src="${emblemaURL({ n: '', a: st.c1, b: st.c2, s: y })}" alt="${y}"></button>`).join('')}</div></div>
+      <button class="btn gold" data-meu><i class="fa-solid fa-check"></i> Usar este botão</button>`;
+    const re = () => preencherTimes(S);
+    P.querySelectorAll('[data-c1]').forEach(b => b.onclick = () => { st.c1 = b.dataset.c1; re(); });
+    P.querySelectorAll('[data-c2]').forEach(b => b.onclick = () => { st.c2 = b.dataset.c2; re(); });
+    P.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st.s = b.dataset.s; re(); });
+    const nm = P.querySelector('#fbNome'); nm.oninput = () => { st.n = nm.value; };
+    P.querySelector('[data-meu]').onclick = () => { S.ctx.som('clique'); S.ctx.enviar({ a: 'meu', c1: st.c1, c2: st.c2, s: st.s, n: st.n }); };
+    P.querySelector('.fbforms').innerHTML = Object.entries(FORMS).map(([k, F]) => `<button class="fbform ${v.forms[me] === k ? 'on' : ''}" data-f="${k}">${svgForm(F)}<span>${F.n}</span></button>`).join('');
+    P.querySelectorAll('.fbteam').forEach(b => b.onclick = () => { S.ctx.som('clique'); S.ctx.enviar({ a: 'time', t: +b.dataset.t }); });
+    P.querySelectorAll('.fbform').forEach(b => b.onclick = () => { S.ctx.som('clique'); S.ctx.enviar({ a: 'form', f: b.dataset.f }); });
   }
+
   function mostraGol(S) {
     const v = S.v, g = S.golEl; g.hidden = false; g.querySelector('small').textContent = S.ctx.nomes[S.golT] || '';
     g.classList.remove('go'); void g.offsetWidth; g.classList.add('go'); S.ctx.som('gol');
     clearTimeout(S.golT2); S.golT2 = setTimeout(() => g.hidden = true, 2300);
   }
   function layout(S) {
+    { // o campo ocupa o que sobra da tela, sem precisar rolar
+      const t = S.wrap.getBoundingClientRect().top + (window.scrollY || 0), ac = document.getElementById('mActs'), bh = S.bar.offsetHeight + 14 + (ac && ac.offsetHeight ? ac.offsetHeight + 12 : 0), livre = Math.max(260, Math.min(760, innerHeight - t - bh - 10));
+      if (Math.abs(S.wrap.offsetHeight - livre) > 2) S.wrap.style.height = livre + 'px';
+    }
     const r = S.wrap.getBoundingClientRect(), cw = Math.max(50, r.width), ch = Math.max(50, r.height), dpr = Math.min(2, devicePixelRatio || 1);
     const key = [cw, ch, dpr, S.flip, S.v.campo].join();
     if (S.key === key) return; S.key = key; S.dpr = dpr;
@@ -410,11 +513,11 @@
     if (tf) { const left = S.turnEnd ? Math.max(0, S.turnEnd - now) : 0; tf.style.width = (S.turnEnd && v.phase === 'mira' ? left / S.turnTotal * 100 : 0) + '%'; tf.parentElement.classList.toggle('low', left < 4000 && left > 0);
       if (my && S.turnEnd) { const sec = Math.ceil(left / 1000); if (sec <= 3 && sec > 0 && sec !== S.ticSec) { S.ticSec = sec; S.ctx.som('tic'); } } }
     if (!S.dirty && !my) return; S.dirty = false;
-    const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(S.bg, 0, 0); c.setTransform(S.m);
+    const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = (CAMPOS[v.campo] || CAMPOS.grama).out; c.fillRect(0, 0, S.cv.width, S.cv.height); c.drawImage(S.bg, 0, 0); /* limpa a tela toda (a mira não deixa rastro fora do campo) */ c.setTransform(S.m);
     const pulse = .55 + .45 * Math.sin(now / 220);
     for (let k = 1; k <= 10; k++) {
       const t = team(k), on = my && t === S.ctx.gi;
-      botaoDraw(c, P[k][0], P[k][1], RD, TIMES[v.teams[t]], on ? { brilho: S.drag && S.drag.k === k ? '#ffe680' : '#fff6c2', alfa: S.drag && S.drag.k === k ? 1 : pulse } : null);
+      botaoDraw(c, P[k][0], P[k][1], RD, getT(v.teams[t]), on ? { brilho: S.drag && S.drag.k === k ? '#ffe680' : '#fff6c2', alfa: S.drag && S.drag.k === k ? 1 : pulse } : null);
     }
     bolaDraw(c, P[0][0], P[0][1], ang);
     if (S.drag && my) {

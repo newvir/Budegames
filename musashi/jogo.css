@@ -1,0 +1,21 @@
+.mus{width:min(100%,560px);display:grid;gap:8px;justify-items:center}
+.mtab{width:100%;height:auto;max-height:calc(100dvh - 230px);touch-action:manipulation;user-select:none}
+.mfundo{fill:url(#monda);stroke:#3b2a1a;stroke-width:6}
+.mlin polyline{fill:none;stroke:#2a1d12;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.mpts circle{fill:#2a1d12}
+.mtoque circle{fill:transparent;cursor:pointer}
+.peca{transition:transform .32s cubic-bezier(.3,.8,.3,1),opacity .4s}
+.peca .aura{fill:none;stroke:none}
+.peca.pode .aura{stroke:rgba(255,210,74,.9);stroke-width:4;stroke-dasharray:6 6;animation:mgira 3s linear infinite}
+.peca.sel .aura{stroke:#ffd24a;stroke-width:6;stroke-dasharray:none}
+.peca.perigo .aura{stroke:#e0453a;stroke-width:5;stroke-dasharray:none;animation:mpisca .8s ease-in-out infinite}
+.peca.sai{opacity:0;transform-box:fill-box}
+.musashi{filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}.policial{filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+@keyframes mgira{to{stroke-dashoffset:-24}}
+@keyframes mpisca{50%{opacity:.25}}
+.alvo{fill:rgba(255,210,74,.55);stroke:#a8781a;stroke-width:2;pointer-events:none;animation:mpisca 1.2s ease-in-out infinite}
+.alvo.cap{fill:rgba(224,69,58,.6);stroke:#7a1f1f}
+.rastro{fill:none;stroke:rgba(122,85,50,.7);stroke-width:3;stroke-dasharray:4 4;pointer-events:none}
+.mbar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:14px}
+.mpl{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--panel)}
+.mpl i{color:#6d9bff}.mpl img{width:22px;height:22px;border-radius:50%}
