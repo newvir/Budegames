@@ -30,3 +30,6 @@
 .nvleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fl{display:inline-flex;gap:2px}.fl i{width:9px;height:9px;border-radius:2px;background:#b9c3cc}.fl.gone i{background:var(--red);opacity:.5}
 @media(max-width:900px){.nvset{grid-template-columns:minmax(0,1fr);justify-items:center}.nvb{--cs:min(8vw,34px)}.nvb.mine:not(.big){--cs:min(5.6vw,24px)}}
+
+/* no celular, na vez do adversário o seu mar vem primeiro (para ver o tiro chegando) */
+@media(max-width:900px){.nvbat.defesa{display:flex;flex-direction:column-reverse;align-items:center}}

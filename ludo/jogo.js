@@ -55,7 +55,7 @@
     capa: `<svg viewBox="0 0 15 15" style="width:74%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))"><rect width="15" height="15" rx=".6" fill="#f7f3ea"/>${BASE.map(([r, c], i) => `<rect x="${c}" y="${r}" width="6" height="6" rx=".4" fill="${COLORS[i]}"/><rect x="${c + 1}" y="${r + 1}" width="4" height="4" rx=".3" fill="#fff"/>${[[2.2, 2.2], [3.8, 2.2], [2.2, 3.8], [3.8, 3.8]].map(([x, y]) => `<circle cx="${c + x}" cy="${r + y}" r=".55" fill="${COLORS[i]}" stroke="rgba(0,0,0,.35)" stroke-width=".08"/>`).join('')}`).join('')}<path d="M6 6L7.5 7.5L6 9Z" fill="${COLORS[0]}"/><path d="M6 6L7.5 7.5L9 6Z" fill="${COLORS[1]}"/><path d="M9 6L7.5 7.5L9 9Z" fill="${COLORS[2]}"/><path d="M6 9L7.5 7.5L9 9Z" fill="${COLORS[3]}"/></svg>`,
     novo(cfg, n, prev) {
       const first = prev ? (prev.first + 1) % n : 0;
-      return { n, colors: Array.from({ length: n }, (_, i) => n === 2 ? [0, 2][i] : i), p: Array.from({ length: n }, () => [-1, -1, -1, -1]), turn: first, first, dice: null, phase: 'roll', sixes: 0, win: null, last: null, wait: 0, saida16: cfg.saida === '16', tres6: cfg.tres6 !== 'joga', msg: '', seq: 0 };
+      return { n, colors: Array.from({ length: n }, (_, i) => i) /* cor = cadeira (igual ao chip e à sala) */, p: Array.from({ length: n }, () => [-1, -1, -1, -1]), turn: first, first, dice: null, phase: 'roll', sixes: 0, win: null, last: null, wait: 0, saida16: cfg.saida === '16', tres6: cfg.tres6 !== 'joga', msg: '', seq: 0 };
     },
     vez: e => e.win !== null || e.wait ? [] : [e.turn],
     tick: e => e.wait ? 1100 : 0,
@@ -121,6 +121,8 @@
       }
       return { a: 'mover', p: bp };
     },
+    ultima(v, ns, gi) { const L = v.last; if (!L) return ''; const q = L.i === gi ? 'Você' : ns[L.i];
+      return L.from < 0 ? `${q} tirou uma peça da casinha.` : `${q} andou ${L.to - L.from} casa${L.to - L.from > 1 ? 's' : ''}` + (L.cap ? ` e comeu ${L.cap > 1 ? L.cap + ' peças' : 'uma peça'}!` : L.to === GOAL ? ' e chegou no centro!' : '.'); },
     status(v, i, ns) {
       const t = v.turn, me = t === i, who = me ? 'Você' : ns[t];
       if (v.wait && v.msg === 'tres6') return `${who} tirou três 6 seguidos e perdeu a vez`;
@@ -140,7 +142,7 @@
         s += `<path d="M6 6L7.5 7.5L6 9Z" fill="${COLORS[0]}"/><path d="M6 6L7.5 7.5L9 6Z" fill="${COLORS[1]}"/><path d="M9 6L7.5 7.5L9 9Z" fill="${COLORS[2]}"/><path d="M6 9L7.5 7.5L9 9Z" fill="${COLORS[3]}"/>`;
         s += `<g class="toks"></g></svg><div class="ldice"><button class="dice" id="lDice" aria-label="Rolar dado"></button><div class="dlabel" id="lDiceLbl"></div></div></div>`;
         el.innerHTML = s; root = el.querySelector('.ludo');
-        root.querySelector('#lDice').onclick = () => { const V = root._v, c = root._ctx; if (!c.meuTurno || V.phase !== 'roll') return c.toast(V.phase === 'move' && c.meuTurno ? 'Agora toque numa peça para andar.' : 'Aguarde a sua vez.'); c.som('dado'); root.querySelector('#lDice').classList.add('rolling'); c.enviar({ a: 'rolar' }); };
+        root.querySelector('#lDice').onclick = () => { const V = root._v, c = root._ctx; if (!c.meuTurno || V.phase !== 'roll') return c.toast(V.phase === 'move' && c.meuTurno ? 'Agora toque numa peça para andar.' : 'Aguarde a sua vez.'); root.querySelector('#lDice').classList.add('rolling'); c.enviar({ a: 'rolar' }); };
       }
       root._v = v; root._ctx = ctx;
       // posições das peças
@@ -164,6 +166,15 @@
         g.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.small ? .78 : 1})`;
         g.classList.toggle('can', p.i === me && legalSet.has(p.k));
       }
+      // a peça anda casa por casa (em vez de atravessar o tabuleiro em linha reta)
+      const LL = v.last;
+      if (ctx.anterior && LL && LL.from >= 0 && LL.to > LL.from && LL.to - LL.from <= 13 && (!ctx.anterior.last || ctx.anterior.last.seq !== LL.seq || ctx.anterior.last.k !== LL.k)) {
+        const g = toks.querySelector(`#t${LL.i}-${LL.k}`), col = v.colors[LL.i], fin = g && g.style.transform;
+        const xy = pr => { if (pr === GOAL) { const [r, c] = FIN[col]; return [c + .5, r + .5]; } if (pr > 50) { const [r, c] = HOMECOL[col][pr - 51]; return [c + .5, r + .5]; } const [r, c] = TRACK[absOf(col, pr)]; return [c + .5, r + .5]; };
+        if (g) { clearTimeout(g._walk); g.style.transition = 'transform .085s linear'; let pr = LL.from; const [x0, y0] = xy(pr); g.style.transform = `translate(${x0}px,${y0}px)`;
+          const step = () => { pr++; if (pr >= LL.to) { g.style.transition = ''; g.style.transform = fin; return; } const [x, y] = xy(pr); g.style.transform = `translate(${x}px,${y}px) translateY(-.15px)`; g._walk = setTimeout(step, 95); };
+          g._walk = setTimeout(step, 95); }
+      }
       // dado
       const dice = root.querySelector('#lDice'), lbl = root.querySelector('#lDiceLbl');
       const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v.dice] || [];
@@ -173,7 +184,17 @@
       dice.classList.toggle('rolling', false); if (fresh) { dice.classList.remove('thrown'); void dice.offsetWidth; dice.classList.add('thrown'); ctx.som('dado'); }
       dice.classList.toggle('can', ctx.meuTurno && v.phase === 'roll');
       lbl.textContent = ctx.meuTurno && v.phase === 'roll' ? 'Toque para rolar' : v.dice ? `Saiu ${v.dice}` : '';
-      if (ctx.anterior && v.last && (!ctx.anterior.last || ctx.anterior.last.seq !== v.last.seq || ctx.anterior.last.k !== v.last.k)) ctx.som(v.last.cap ? 'fogo' : 'clack');
+      // sem escolha de verdade: o dado rola sozinho depois de um instante, e a peça anda sozinha quando só há um lance
+      clearTimeout(root._auto);
+      if (ctx.meuTurno && v.phase === 'move' && v.legal.length && me >= 0) { const alvo = new Set(v.legal.map(k => v.p[me][k]));
+        if (alvo.size === 1) root._auto = setTimeout(() => { if (root._v === v) ctx.enviar({ a: 'mover', p: v.legal[0] }); }, 700); }
+      else if (ctx.meuTurno && v.phase === 'roll') root._auto = setTimeout(() => { if (root._v === v) { dice.classList.add('rolling'); ctx.enviar({ a: 'rolar' }); } }, 1600);
+      if (ctx.anterior && v.last && (!ctx.anterior.last || ctx.anterior.last.seq !== v.last.seq || ctx.anterior.last.k !== v.last.k)) {
+        // um "toc" por casa andada, e no fim: comeu alguém ou chegou em casa
+        const L = v.last, n = L.from < 0 ? 1 : Math.max(1, Math.min(6, L.to - L.from)), base = 700 + (v.colors[L.i] || 0) * 60;
+        for (let q = 0; q < n; q++) setTimeout(() => ctx.som('passo', { f: base + q * 45 }), q * 95);
+        if (L.cap) setTimeout(() => ctx.som('comer'), n * 95); else if (L.to === GOAL) setTimeout(() => ctx.som('casa'), n * 95);
+      }
     }
   });
   function legalFor(e, i) {

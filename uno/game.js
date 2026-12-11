@@ -520,7 +520,33 @@ function resetToHome(msg) {
   render(); if (msg) toast(msg);
 }
 
+/* ---------- sons (comum/sons.js) ---------- */
+const som = (n, o) => { if (typeof Sons !== 'undefined') Sons.tocar(n, o); };
+function sonsDoEstado(A, v) {
+  if (!A) return;
+  if (A.phase === 'lobby' && v.phase === 'lobby') { if (v.players.length !== A.players.length) som(v.players.length > A.players.length ? 'entrou' : 'saiu'); return; }
+  if (v.phase === 'playing' && (A.phase !== 'playing' || A.round !== v.round)) { som('embaralhar'); setTimeout(() => som('distribuir', { n: 7 }), 1050); return; }
+  if (A.phase === 'playing' && v.phase !== 'playing' && v.phase !== 'lobby') { // fim da rodada ou do jogo
+    const won = v.winner && (v.winner === v.me || v.winner.id === v.me);
+    setTimeout(() => som(v.phase === 'gameover' ? (won ? 'vitoria' : 'derrota') : (won ? 'ponto' : 'errado')), 350); return;
+  }
+  if (v.phase !== 'playing') return;
+  let t = 0;
+  if (v.top && (!A.top || A.top.id !== v.top.id)) { // carta nova na mesa
+    const x = v.top.v; som(x === 'skip' ? 'pular' : x === 'rev' ? 'reverso' : x === 'd2' || x === 'd4' ? 'especial' : x === 'wild' ? 'cor' : 'carta');
+    if (x === 'd4') setTimeout(() => som('cor'), 180); t = 220;
+  }
+  // quem comprou cartas (castigo de +2/+4 soa diferente de uma compra normal)
+  const A2 = new Map(A.players.map(p => [p.id, p.count])); let drew = 0;
+  v.players.forEach(p => { const d = p.count - (A2.get(p.id) || 0); if (d > 0) drew = Math.max(drew, d); });
+  if (drew >= 2) setTimeout(() => som('castigo', { n: Math.min(6, drew) }), t); else if (drew === 1) setTimeout(() => som('comprar'), t);
+  // alguém gritou "uma!"
+  const C = new Map(A.players.map(p => [p.id, p.called])); if (v.players.some(p => p.called && !C.get(p.id))) setTimeout(() => som('uno'), t);
+  if (v.cur === v.me && A.cur !== v.me) setTimeout(() => som('vez'), t + 150);
+}
+let lastTic = 0;
 function onState(v) {
+  try { sonsDoEstado(view, v); } catch (e) { }
   const prevTop = view && view.top ? view.top.id : null;
   view = v; ui.screen = v.phase === 'lobby' ? 'lobby' : 'game';
   ui.deadline = v.timeLeft > 0 ? Date.now() + v.timeLeft : 0;
@@ -725,6 +751,8 @@ function gameHTML(v) {
       <div class="tb-l"><b class="brand">Quatro Cores</b><span class="chip"><i class="fa-solid fa-door-open"></i> ${esc(v.code)}</span>
         <span class="chip" title="Modo"><i class="fa-solid fa-dice"></i> ${esc(s.mode === 'custom' ? 'Personalizado' : PRESETS[s.mode].label)}</span></div>
       <div class="tb-r">
+        <button class="icon-btn" data-act="mute" aria-label="${typeof Sons !== 'undefined' && Sons.mudo() ? 'Ligar o som' : 'Desligar o som'}"><i class="fa-solid ${typeof Sons !== 'undefined' && Sons.mudo() ? 'fa-volume-xmark' : 'fa-volume-high'}"></i></button>
+        ${typeof Sons !== 'undefined' && Sons.setMusica ? `<button class="icon-btn" data-act="musica" aria-label="${Sons.musica() ? 'Desligar a música' : 'Ligar a música'}" title="${Sons.musica() ? 'Música ligada' : 'Música desligada'}" style="${Sons.musica() ? '' : 'opacity:.45;text-decoration:line-through'}"><i class="fa-solid fa-music"></i></button>` : ''}
         <button class="icon-btn" data-act="theme" data-v="${currentTheme() === 'real' ? 'cartoon' : 'real'}" aria-label="Alternar estilo"><i class="fa-solid fa-palette"></i></button>
         <button class="icon-btn" data-act="leave" aria-label="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
       </div>
@@ -819,6 +847,8 @@ function copyText(t, okMsg) {
 
 const actions = {
   theme: d => setTheme(d.v),
+  mute: () => { if (typeof Sons !== 'undefined') Sons.setMudo(!Sons.mudo()); render(); },
+  musica: () => { if (typeof Sons !== 'undefined' && Sons.setMusica) Sons.setMusica(!Sons.musica()); render(); },
   create: () => createRoom(),
   join: () => joinRoom(),
   leave: () => { if (view && (view.phase === 'playing' || view.phase === 'roundover')) { ui.modal = { type: 'leave' }; renderModal(); } else leaveRoom(); },
@@ -865,6 +895,7 @@ function init() {
   setInterval(heartbeat, 3000);
   setInterval(() => {
     const el = $('#timer'); if (el && ui.deadline) el.textContent = Math.max(0, Math.ceil((ui.deadline - Date.now()) / 1000)) + 's';
+    if (view && view.phase === 'playing' && view.cur === view.me && ui.deadline) { const sec = Math.ceil((ui.deadline - Date.now()) / 1000); if (sec > 0 && sec <= 5 && sec !== lastTic) { lastTic = sec; som(sec <= 2 ? 'alerta' : 'tic'); } } // últimos 5 s
   }, 250);
   render();
 }

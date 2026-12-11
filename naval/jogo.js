@@ -115,7 +115,7 @@
     },
     // segredo = a frota inteira do jogador j (só ele pode ver; a visão dos outros traz apenas os navios afundados)
     segredo: (e, j) => e.fleets[j] && e.fleets[j].some(s => s.hits < s.len) ? JSON.stringify(e.fleets[j].map(s => ({ nome: s.nome, cells: s.cells, hits: s.hits }))) : null,
-    fim: e => e.win !== null ? { vencedores: [e.win], texto: `{n${e.win}} afundou a frota inteira em ${Math.ceil(e.nshots / 2)} rodadas de tiros!` } : null,
+    fim: e => { if (e.win === null) return null; const n = e.shots[1 - e.win].filter(x => x).length; return { vencedores: [e.win], texto: `{n${e.win}} afundou a frota inteira com ${n} tiros!` }; },
     robo(e, i, lvl) {
       if (e.phase === 'setup') return { a: 'frota', ships: randomFleet(e.encostar) };
       return { a: 'tiro', k: pickShot(e.shots[1 - i], remainingLens(e.fleets[1 - i]), lvl, e.encostar) };
@@ -139,7 +139,7 @@
           <div class="nvrow"><button class="btn sm" data-rot><i class="fa-solid fa-rotate"></i> Girar (${st.vert ? 'em pé' : 'deitado'})</button><button class="btn sm" data-rand><i class="fa-solid fa-shuffle"></i> Aleatório</button><button class="btn sm" data-clear><i class="fa-solid fa-eraser"></i> Limpar</button></div>
           <button class="btn gold" data-ready ${st.ships.every(s => s.cells) ? '' : 'disabled'}><i class="fa-solid fa-flag"></i> Frota pronta</button>
           <p class="mute" style="margin:0;font-size:14px">${v.encostar ? 'Os navios podem encostar.' : 'Os navios não podem encostar, nem na diagonal.'} Toque num navio já posicionado para tirá-lo do mar.</p></div></div>`;
-        el.querySelectorAll('[data-ship]').forEach(b => b.onclick = () => { st.sel = +b.dataset.ship; ctx.som('clack'); desenhar(el, v, ctx); });
+        el.querySelectorAll('[data-ship]').forEach(b => b.onclick = () => { st.sel = +b.dataset.ship; ctx.som('pedra'); desenhar(el, v, ctx); });
         el.querySelector('[data-rot]').onclick = () => { st.vert = !st.vert; desenhar(el, v, ctx); };
         el.querySelector('[data-rand]').onclick = () => { const f = randomFleet(v.encostar); const used = new Set(); st.ships.forEach(s => { const j = f.findIndex((x, q) => !used.has(q) && x.len === s.len); used.add(j); s.cells = f[j].cells; }); ctx.som('agua'); desenhar(el, v, ctx); };
         el.querySelector('[data-clear]').onclick = () => { st.ships.forEach(s => s.cells = null); st.sel = 0; desenhar(el, v, ctx); };
@@ -152,7 +152,7 @@
           const others = st.ships.filter(o => o !== s && o.cells), occ2 = new Set(others.flatMap(o => o.cells));
           if (cs.some(x => occ2.has(x))) return ctx.toast('Já tem navio aí.');
           if (!v.encostar && cs.some(x => around(x).some(y => occ2.has(y)))) return ctx.toast('Os navios não podem encostar.');
-          s.cells = cs; ctx.som('clack');
+          s.cells = cs; ctx.som('pedra');
           const nxt = st.ships.findIndex(o => !o.cells); if (nxt >= 0) st.sel = nxt;
           desenhar(el, v, ctx);
         });
@@ -171,11 +171,12 @@
       let banner = '';
       if (last && v.phase === 'battle') { const who = last.by === me ? 'Você' : ctx.esc(ctx.nomes[last.by]); banner = `<div class="nvmsg ${last.res}">${last.res === 'agua' ? `<i class="fa-solid fa-droplet"></i> ${who} acertou a água em ${nm(last.k)}` : last.res === 'fogo' ? `<i class="fa-solid fa-fire"></i> ${who} acertou um navio em ${nm(last.k)}!` : `<i class="fa-solid fa-skull"></i> ${who} afundou o ${last.nome.toLowerCase()}!`}</div>`; }
       const waiting = v.phase === 'setup' ? `<div class="nvwait card"><i class="fa-solid fa-hourglass-half"></i> Frota pronta! Aguardando o adversário.${me >= 0 && v.ready[me] && !v.ready[1 - me] ? ' <button class="btn sm" data-edit><i class="fa-solid fa-pen"></i> Mudar minha frota</button>' : ''}</div>` : '';
-      el.innerHTML = `${waiting}${banner}<div class="nvbat">${v.phase === 'battle' || me < 0 ? enemyHTML : ''}${me >= 0 || v.phase === 'battle' ? myHTML : ''}</div>${v.phase === 'battle' ? `<div class="nvfleets">${fleetList(enemy, me >= 0 ? 'Frota inimiga' : ctx.esc(ctx.nomes[1]))}${fleetList(myB, me >= 0 ? 'Sua frota' : ctx.esc(ctx.nomes[0]))}</div>` : ''}`;
+      el.innerHTML = `${waiting}${banner}<div class="nvbat ${v.phase === 'battle' && me >= 0 && v.turn !== me ? 'defesa' : ''}">${v.phase === 'battle' || me < 0 ? enemyHTML : ''}${me >= 0 || v.phase === 'battle' ? myHTML : ''}</div>${v.phase === 'battle' ? `<div class="nvfleets">${fleetList(enemy, me >= 0 ? 'Frota inimiga' : ctx.esc(ctx.nomes[1]))}${fleetList(myB, me >= 0 ? 'Sua frota' : ctx.esc(ctx.nomes[0]))}</div>` : ''}`;
       if (me >= 0 && v.phase === 'setup' && !v.mine) el.querySelector('.nvbat').innerHTML = '';
       el.querySelectorAll('.enemy .nc').forEach(b => b.onclick = () => { if (!can) return ctx.toast(v.phase === 'battle' ? 'Aguarde a sua vez.' : 'Aguarde a batalha começar.'); const k = +b.dataset.k; if (enemy.shots[k]) return ctx.toast('Você já atirou aí.'); ctx.enviar({ a: 'tiro', k }); });
       const ed = el.querySelector('[data-edit]'); if (ed) ed.onclick = () => { st.ships = v.mine.map(s => ({ len: s.cells.length, nome: s.nome, cells: s.cells })); st.key = 'edit'; ctx.enviar({ a: 'editar' }); };
-      if (fresh) ctx.som(last.res === 'agua' ? 'agua' : 'fogo');
+      if (ctx.anterior && ctx.anterior.phase === 'setup' && v.phase === 'battle') ctx.som('grito'); // começou a batalha
+      if (fresh) { ctx.som('tiro'); setTimeout(() => ctx.som(last.res === 'agua' ? 'agua' : last.res === 'afundou' ? 'afundou' : 'explosao'), 380); }
     }
   });
   function desenhar(el, v, ctx) { Mesa.def().desenhar(el, v, ctx); }

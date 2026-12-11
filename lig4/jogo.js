@@ -78,7 +78,7 @@
     visao: e => ({ b: e.b, turn: e.turn, win: e.win, draw: e.draw, last: e.last, moves: e.moves }),
     fim: e => e.win ? { vencedores: [e.win.i], texto: `{n${e.win.i}} alinhou quatro!` } : e.draw ? { empate: true, texto: 'O tabuleiro encheu e ninguém alinhou quatro.' } : null,
     robo: (e, i, lvl) => ({ c: bestCol(e.b.slice(), i, lvl) }),
-    status: (v, i, ns) => v.turn === i ? 'Sua vez: escolha uma coluna' : `Vez de ${ns[v.turn]}`,
+    status: (v, i, ns) => { const cor = i >= 0 ? (i === 0 ? 'vermelhas' : 'amarelas') : ''; return v.turn === i ? `Sua vez: escolha uma coluna (suas fichas são ${cor})` + (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches ? ' · toque 2 vezes para soltar' : '') : `Vez de ${ns[v.turn]}` + (cor ? ` · você joga com as ${cor}` : ''); },
     desenhar(el, v, ctx) {
       const can = ctx.meuTurno, cls = ['r', 'y'];
       const winSet = new Set((v.win ? v.win.cells : []).map(([c, r]) => c + ',' + r));
@@ -93,8 +93,14 @@
         h += `<span class="prev"><i class="disc ${cls[Math.max(0, ctx.gi)]}"></i></span></button>`;
       }
       el.innerHTML = h + '</div></div>';
-      el.querySelectorAll('.col').forEach(b => b.onclick = () => { if (!ctx.meuTurno) return ctx.toast('Aguarde a sua vez.'); const c = +b.dataset.c; if (drop(v.b, c) < 0) return ctx.toast('Essa coluna está cheia.'); ctx.enviar({ c }); });
-      if (isNew) setTimeout(() => ctx.som('clack'), 260);
+      // no celular (sem mouse) o 1º toque mostra a ficha em cima da coluna e o 2º solta
+      const toque = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+      if (el._l4m !== v.moves) { el._l4m = v.moves; el._l4sel = -1; }
+      const marca = () => el.querySelectorAll('.col').forEach(b => b.classList.toggle('sel', +b.dataset.c === el._l4sel));
+      el.querySelectorAll('.col').forEach(b => b.onclick = () => { if (!ctx.meuTurno) return ctx.toast('Aguarde a sua vez.'); const c = +b.dataset.c; if (drop(v.b, c) < 0) return ctx.toast('Essa coluna está cheia.');
+        if (toque && el._l4sel !== c) { el._l4sel = c; marca(); ctx.som('clique'); return; } ctx.enviar({ c }); });
+      marca();
+      if (isNew) ctx.som('ficha', { queda: .12 + (R - v.last[1]) * .05 }); // o toque coincide com a ficha chegando no fundo
     }
   });
 })();

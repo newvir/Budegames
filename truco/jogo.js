@@ -98,7 +98,7 @@
   }
 
   const DEF = {
-    id: 'truco', titulo: 'Truco', prefixo: 'truco-budegames-',
+    id: 'truco', somInicio: 'embaralhar', titulo: 'Truco', prefixo: 'truco-budegames-',
     descricao: 'Truco paulista (com vira) ou mineiro (manilhas fixas), em duplas ou 1 contra 1. Peça truco, blefe e leve a dupla aos 12 tentos.',
     cores: ['#e0574b', '#3d8bff', '#e0574b', '#3d8bff'], lugares: { min: 2, max: 4, validos: [2, 4] },
     nomesLugar: (k, n) => n === 4 ? (k % 2 ? 'dupla azul' : 'dupla vermelha') : '',
@@ -127,7 +127,7 @@
       if (e.phase === 'decide') return [e.decider];
       return [e.turn];
     },
-    tick: e => (e.score[0] >= 12 || e.score[1] >= 12) ? 0 : e.phase === 'mostra' ? 1400 : e.phase === 'fimmao' ? 2600 : 0,
+    tick: e => (e.score[0] >= 12 || e.score[1] >= 12) ? 0 : e.phase === 'mostra' ? (e.n === 4 ? 2600 : 2100) : e.phase === 'fimmao' ? 3000 : 0,
     passo(e) {
       if (e.phase === 'mostra') { e.table = []; e.vaza++; e.lead = e.nextLead; e.turn = e.lead; e.phase = 'play'; e.evt = { t: 'vez', i: e.turn }; return; }
       if (e.phase === 'fimmao') { e.dealer = (e.dealer + 1) % e.n; newHand(e); }
@@ -243,12 +243,23 @@
           <div class="tt ${myT === 1 && ctx.gi >= 0 ? 'mine' : ''}" style="--tc:${ctx.cores[1]}"><b>${esc(teamName(1))}</b><span class="tnum">${pts(1)}</span><span class="tpips">${tentos(pts(1))}</span></div></div>
         <div class="tfelt">${seats}${center}${callTxt}${mine}</div>
         <div class="tacts">${acts}</div></div>`;
-      el.querySelectorAll('.thand.mine .tcard').forEach(c => c.onclick = () => { if (!canPlay) return ctx.toast(v.pending ? 'Aguarde a resposta do pedido.' : 'Aguarde a sua vez.'); ctx.som('carta'); ctx.enviar({ a: 'jogar', c: +c.dataset.k, coberta: st.cov || undefined }); st.cov = false; });
+      // no celular: 1º toque escolhe a carta (ela sobe), 2º toque joga. Com mouse, um clique já joga.
+      const toque = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches, hk = JSON.stringify(v.hand || []) + v.vaza;
+      if (st.pickKey !== hk) { st.pickKey = hk; st.pick = -1; }
+      const marca = () => el.querySelectorAll('.thand.mine .tcard').forEach(c => c.classList.toggle('pick', +c.dataset.k === st.pick));
+      el.querySelectorAll('.thand.mine .tcard').forEach(c => c.onclick = () => { if (!canPlay) return ctx.toast(v.pending ? 'Aguarde a resposta do pedido.' : 'Aguarde a sua vez.');
+        const k = +c.dataset.k; if (toque && st.pick !== k) { st.pick = k; marca(); ctx.som('clique'); ctx.toast('Toque de novo na carta para jogar.'); return; }
+        st.pick = -1; ctx.enviar({ a: 'jogar', c: k, coberta: st.cov || undefined }); st.cov = false; });
+      marca();
       el.querySelectorAll('.thand.mine .tcard').forEach(c => c.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); c.click(); } });
       el.querySelectorAll('[data-ta]').forEach(b => b.onclick = () => { ctx.enviar({ a: b.dataset.ta }); });
       const cv = el.querySelector('[data-cov]'); if (cv) cv.onclick = () => { st.cov = !st.cov; Mesa.def().desenhar(el, v, ctx); };
       const A = ctx.anterior;
-      if (A && v.evt && JSON.stringify(A.evt) !== JSON.stringify(v.evt)) { if (v.evt.t === 'jogou') ctx.som('carta'); else if (v.evt.t === 'pediu') ctx.som('fogo'); else if (v.evt.t === 'fimmao' && v.handWin && v.handWin.t !== null) ctx.som(v.handWin.t === myT ? 'ok' : 'ruim'); }
+      if (A && v.evt && JSON.stringify(A.evt) !== JSON.stringify(v.evt)) {
+        const E = v.evt, S = { jogou: E.c === 'X' ? 'virar' : 'carta', vaza: 'vaza', pediu: 'grito', aceitou: 'aceitar', jogar11: 'aceitar', nova: 'distribuir' }[E.t];
+        if (S) ctx.som(S, S === 'distribuir' ? { n: 6 } : undefined);
+        else if (E.t === 'fimmao') ctx.som(/correu/.test(E.why || '') ? 'correr' : !v.handWin || v.handWin.t === null ? 'empate' : v.handWin.t === myT ? 'ponto' : 'errado');
+      }
     }
   };
   /* robô difícil: simula muitas distribuições possíveis das cartas escondidas e estima a chance de ganhar a mão */

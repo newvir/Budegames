@@ -58,7 +58,7 @@
     return best;
   }
   function bestMove(e, lvl) {
-    const L = { facil: [1, 100, 60], medio: [3, 400, 10], dificil: [6, 1000, 0] }[lvl] || [3, 400, 10];
+    const L = { facil: [1, 100, 60], medio: [3, 250, 10], dificil: [6, 400, 0] }[lvl] || [3, 250, 10];
     const st = { b: e.b, toPlace: e.toPlace, turn: e.turn, voar: e.voar }, ms = expand(st);
     const ctx = { n: 0, end: Date.now() + L[1] * (typeof __TESTE__ !== 'undefined' ? .03 : 1), stop: false };
     let best = ms[0];
@@ -113,6 +113,8 @@
       const mv = bestMove(e, lvl);
       return mv.de < 0 ? { a: 'por', k: mv.para } : { a: 'mover', de: mv.de, para: mv.para };
     },
+    ultima(v, ns, gi) { const L = v.last; if (!L) return ''; const q = L.i === gi ? 'Você' : ns[L.i];
+      return `${q} ${L.de >= 0 ? 'moveu uma peça' : 'colocou uma peça'}` + (L.trilha ? ', fez trilha' : '') + (L.tira !== undefined ? ' e tirou uma peça' : '') + '.'; },
     status(v, i, ns) {
       const t = v.turn, me = t === i;
       if (v.mustRemove) return me ? 'Trilha! Toque numa peça do adversário para tirar' : `${ns[t]} fez trilha e vai tirar uma peça`;
@@ -149,13 +151,16 @@
       el.querySelectorAll('[data-k]').forEach(g => g.addEventListener('click', ev => {
         ev.stopPropagation(); const k = +g.dataset.k;
         if (!ctx.meuTurno) return ctx.toast('Aguarde a sua vez.');
-        if (v.mustRemove) { if (v.b[k] === 1 - me) { if (!remv.has(k)) return ctx.toast('Essa peça está numa trilha: escolha outra.'); ctx.som('fogo'); return ctx.enviar({ a: 'tirar', k }); } return ctx.toast('Toque numa peça do adversário.'); }
-        if (v.toPlace[me] > 0) { if (v.b[k] >= 0) return; ctx.som('clack'); return ctx.enviar({ a: 'por', k }); }
-        if (v.b[k] === me) { if (!movFrom.has(k)) return ctx.toast('Essa peça está presa.'); st.sel = st.sel === k ? -1 : k; return Mesa.def().desenhar(el, v, ctx); }
-        if (st.sel >= 0 && dests.has(k)) { ctx.som('clack'); const de = st.sel; st.sel = -1; return ctx.enviar({ a: 'mover', de, para: k }); }
+        if (v.mustRemove) { if (v.b[k] === 1 - me) { if (!remv.has(k)) return ctx.toast('Essa peça está numa trilha: escolha outra.'); return ctx.enviar({ a: 'tirar', k }); } return ctx.toast('Toque numa peça do adversário.'); }
+        if (v.toPlace[me] > 0) { if (v.b[k] >= 0) return; return ctx.enviar({ a: 'por', k }); }
+        if (v.b[k] === me) { if (!movFrom.has(k)) return ctx.toast('Essa peça está presa.'); st.sel = st.sel === k ? -1 : k; ctx.som('clique'); return Mesa.def().desenhar(el, v, ctx); }
+        if (st.sel >= 0 && dests.has(k)) { const de = st.sel; st.sel = -1; return ctx.enviar({ a: 'mover', de, para: k }); }
         if (st.sel >= 0) ctx.toast('Essa casa não é vizinha.');
       }, { once: true }));
-      const A = ctx.anterior; if (A && A.seq !== v.seq && v.last && v.last.i !== me) ctx.som(v.last.tira !== undefined ? 'fogo' : 'clack');
+      const A = ctx.anterior; if (A && A.seq !== v.seq && v.last) {
+        if (v.last.tira !== undefined && (!A.last || A.last.tira === undefined || A.last.tira !== v.last.tira)) ctx.som('captura');
+        else { if (v.last.de !== undefined && v.last.de >= 0) ctx.som('arrastar'); setTimeout(() => ctx.som('pedra'), v.last.de >= 0 ? 110 : 0); if (v.mustRemove && !A.mustRemove) setTimeout(() => ctx.som('moinho'), 250); }
+      }
     }
   });
 })();

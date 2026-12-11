@@ -31,7 +31,7 @@
     cores: ['#e0574b', '#3d8bff', '#2fa84f', '#f2c230', '#a45be0', '#f59a3a', '#00acc1', '#d81b60'], lugares: { min: 2, max: 8 },
     config: [
       { k: 'modo', label: 'Quem escolhe a palavra', opcoes: [['turma', 'Um jogador por rodada (revezando)'], ['lista', 'O jogo sorteia (todos adivinham)']], padrao: 'turma' },
-      { k: 'rodadas', label: 'Rodadas', opcoes: [[0, 'Uma volta (cada um escolhe uma vez)'], [3, '3 rodadas'], [6, '6 rodadas'], [10, '10 rodadas']], padrao: 0 }
+      { k: 'rodadas', label: 'Rodadas', opcoes: [[0, 'Uma por jogador (no revezamento, cada um escolhe uma vez)'], [3, '3 rodadas'], [6, '6 rodadas'], [10, '10 rodadas']], padrao: 0 }
     ],
     regras: '<li>Quem escolhe digita uma palavra e uma dica (ou toca em "Sortear"). Os outros chutam letras, cada um na sua vez.</li><li>Acertou a letra: ganha 1 ponto por vez que ela aparece e chuta de novo. Errou: o boneco ganha uma parte e a vez passa.</li><li>Na sua vez, dá para <b>arriscar a palavra inteira</b>: acertando, ganha 5 pontos mais as letras que faltavam; errando, conta como 2 erros.</li><li>Com 6 erros a palavra se revela e quem escolheu ganha 4 pontos. Acentos não importam: chutar A vale para Á, Ã e Â.</li><li>No fim das rodadas, vence quem tiver mais pontos.</li>',
     capa: `<svg viewBox="0 0 200 200" style="width:62%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="10" y="10" width="180" height="180" rx="14" fill="#f6efdc"/><g stroke="#3b2210" stroke-width="7" stroke-linecap="round" fill="none"><path d="M40 170h70M60 170V35h70v22"/></g><g stroke="#1d1a14" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="130" cy="72" r="14"/><path d="M130 86v40M130 98l-16 14M130 98l16 14M130 126l-14 22M130 126l14 22"/></g><text x="100" y="186" font-size="18" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#3b2210" text-anchor="middle">_ A _ A _ _ A</text></svg>`,
@@ -124,10 +124,12 @@
       const lastTxt = v.last ? (v.last.chute !== undefined ? `${ctx.esc(ctx.nomes[v.last.i])} arriscou "${ctx.esc(v.last.chute)}" e ${v.last.ok ? 'acertou!' : 'errou (2 erros)'}` : `${ctx.esc(ctx.nomes[v.last.i])} chutou ${v.last.l.toUpperCase()}: ${v.last.ok ? 'tem ' + v.last.n + '!' : 'não tem'}`) : '';
       el.innerHTML = `<div class="forca"><div class="fboard">${gallows}<div class="finfo"><span class="chip"><i class="fa-solid fa-tag"></i> ${ctx.esc(v.cat || 'Palavra')}</span><span class="chip">Rodada ${Math.min(v.round, v.total)} de ${v.total}</span><span class="chip ${v.err >= 4 ? 'warn' : ''}"><i class="fa-solid fa-skull"></i> ${v.err}/6 erros</span>${v.wrong.length ? `<span class="fwrong">${v.wrong.map(l => l.toUpperCase()).join(' ')}</span>` : ''}</div></div>
         ${word}<div class="flast">${ctx.esc(lastTxt)}</div>${kb}${v.mineWord && v.phase === 'adivinha' ? '<p class="mute" style="margin:0">Essa é a sua palavra: torça para errarem!</p>' : ''}</div>`;
-      el.querySelectorAll('.fk').forEach(b => b.onclick = () => { ctx.som('clack'); ctx.enviar({ a: 'letra', l: b.dataset.l }); });
+      el.querySelectorAll('.fk').forEach(b => b.onclick = () => { ctx.som('clique'); ctx.enviar({ a: 'letra', l: b.dataset.l }); });
       const go = el.querySelector('#fGo'); if (go) { go.onclick = () => ctx.enviar({ a: 'chute', w: el.querySelector('#fGuess').value }); el.querySelector('#fGuess').onkeydown = ev => { if (ev.key === 'Enter') go.click(); }; }
       if (!el._kb) { el._kb = true; document.addEventListener('keydown', ev => { if (ev.target.closest && ev.target.closest('input,textarea,select')) return; const b = el.querySelector(`.fk[data-l="${ev.key.toLowerCase()}"]:not(:disabled)`); if (b) b.click(); }); }
-      const A = ctx.anterior; if (A && v.last && JSON.stringify(A.last) !== JSON.stringify(v.last)) ctx.som(v.last.ok ? 'ok' : 'ruim');
+      const A = ctx.anterior; if (A && v.last && JSON.stringify(A.last) !== JSON.stringify(v.last)) { const L = v.last; // uma badalada por letra achada; giz quando o boneco ganha um pedaço
+        if (L.ok) for (let q = 0; q < Math.min(L.n || 1, 4); q++) setTimeout(() => ctx.som('certo'), q * 120); else { ctx.som('errado'); setTimeout(() => ctx.som('giz'), 160); }
+        if (L.fim === 'acertou' || (L.chute && L.ok)) setTimeout(() => ctx.som('ponto'), 450); else if (L.fim === 'forca') setTimeout(() => ctx.som('derrota', { vol: .7 }), 500); }
     }
   });
 })();

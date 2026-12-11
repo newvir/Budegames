@@ -14,7 +14,8 @@
 .disc.win{animation:winp .9s ease-in-out infinite;box-shadow:0 0 0 4px #fff,0 0 18px #fff}
 @keyframes winp{50%{transform:scale(.86)}}
 .col .prev{position:absolute;left:0;right:0;top:calc(-100% / 6 - 2px);aspect-ratio:1;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:none}
-.l4.can .col:hover .prev{opacity:.75}
+.l4.can .col:hover .prev,.l4.can .col.sel .prev{opacity:.75}
+.l4.can .col.sel{background:rgba(255,255,255,.14)}
 .l4cap{display:grid;grid-template-columns:repeat(7,1fr);width:74%;padding:2%;border-radius:14px;background:linear-gradient(160deg,#2f6fe0,#1d4fb3);box-shadow:0 6px 0 #143a85,0 18px 30px rgba(0,0,0,.45)}
 .l4cap i{aspect-ratio:1;margin:9%;border-radius:50%;background:#0b1d40}
 .l4cap i.r{background:radial-gradient(circle at 35% 30%,#ff8a7d,var(--r) 45%,#a3271f)}

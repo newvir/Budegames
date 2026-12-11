@@ -65,8 +65,11 @@
         <div class="parena ${fresh ? 'reveal' : ''}">${hand(mineI, showing && h ? (mineI === 0 ? h.a : h.b) : null, 'l')}<div class="pvs">${showing && h ? (h.r < 0 ? 'EMPATE' : h.r === mineI ? (me >= 0 ? 'GANHOU' : 'VENCEU') : (me >= 0 ? 'PERDEU' : 'VENCEU')) : 'VS'}</div>${hand(opp, showing && h ? (opp === 0 ? h.a : h.b) : null, 'r')}</div>
         ${me >= 0 && v.phase === 'escolha' && v.win === null ? `<div class="pbtns">${OPS.map(o => `<button class="pbtn ${v.mine === o ? 'sel' : ''}" data-x="${o}" ${v.mine ? 'disabled' : ''}><i class="fa-solid ${ICON[o]}"></i><span>${NOME[o]}</span></button>`).join('')}</div>` : ''}
         <div class="phist">${v.hist.map((x, k) => `<span title="Rodada ${k + 1}" class="${x.r < 0 ? 'e' : x.r === mineI ? 'w' : 'l'}"><i class="fa-solid ${ICON[mineI === 0 ? x.a : x.b]}"></i><i class="fa-solid ${ICON[mineI === 0 ? x.b : x.a]}"></i></span>`).join('')}</div></div>`;
-      el.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { ctx.som('clack'); ctx.enviar({ x: b.dataset.x }); });
-      if (fresh) ctx.som(h.r < 0 ? 'ok' : h.r === mineI ? 'ok' : 'ruim');
+      el.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { ctx.som('clique'); ctx.enviar({ x: b.dataset.x }); });
+      if (fresh) { // jo... ken... pô! (no ritmo da animação das mãos)
+        ctx.som('tambor'); setTimeout(() => ctx.som('tambor'), 290); setTimeout(() => ctx.som('revelar'), 560);
+        setTimeout(() => ctx.som(h.r < 0 ? 'empate' : me < 0 || h.r === mineI ? 'certo' : 'errado'), 820);
+      } else if (ctx.anterior && v.phase === 'escolha' && ctx.anterior.phase === 'escolha' && JSON.stringify(ctx.anterior.chose) !== JSON.stringify(v.chose)) ctx.som('pedra'); // alguém escolheu
     }
   });
 })();

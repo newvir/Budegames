@@ -1,0 +1,15 @@
+const vm=require('vm'),fs=require('fs'),path=require('path');let D;const R=path.resolve(__dirname,'..');
+const ctx={__TESTE__:true,console,Math,Date,JSON,Object,Array,String,Number,Set,Map,Error,setTimeout,clearTimeout,setInterval:()=>0};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(R+'/comum/mesa.js','utf8')+';globalThis.Mesa=Mesa;',ctx);vm.runInContext(fs.readFileSync(R+'/comum/cartas.js','utf8')+';globalThis.Cartas=Cartas;',ctx);ctx.Mesa.iniciar=d=>D=d;vm.runInContext(fs.readFileSync(R+'/pife/jogo.js','utf8'),ctx);
+let ok=0,bad=0;const T=(n,f)=>{try{f();ok++;console.log('  ok  ',n)}catch(e){bad++;console.log('  FALHOU',n,'->',e.message)}};
+const mk=(hand,dif=true)=>{const e=D.novo({modo:hand.length===10?'pife':'cacheta',trinca:dif?'naipes':'livre',meta:1},2,null);e.hands[0]=hand.slice();e.turn=0;e.phase='descarte';return e};
+const bater=(e,c)=>D.agir(e,0,{a:'bater',c});
+T('Bate com 3 sequências (Pife)',()=>{const e=mk(['Ac','2c','3c','5e','6e','7e','Jo','Qo','Ko','9p']);if(bater(e,'9p'))throw new Error('recusou')});
+T('Ás depois do Rei: Q-K-A vale',()=>{const e=mk(['Qc','Kc','Ac','5e','6e','7e','4o','5o','6o','9p']);if(bater(e,'9p'))throw new Error('recusou')});
+T('K-A-2 (dando a volta) não vale',()=>{const e=mk(['Kc','Ac','2c','5e','6e','7e','4o','5o','6o','9p']);if(!bater(e,'9p'))throw new Error('aceitou')});
+T('Trinca com naipes diferentes vale; com naipe repetido não (regra padrão)',()=>{let e=mk(['7c','7e','7o','4e','5e','6e','4o','5o','6o','9p']);if(bater(e,'9p'))throw new Error('recusou a trinca boa');
+  e=mk(['7c','7c','7o','4e','5e','6e','4o','5o','6o','9p']);if(!bater(e,'9p'))throw new Error('aceitou naipe repetido');e=mk(['7c','7c','7o','4e','5e','6e','4o','5o','6o','9p'],false);if(bater(e,'9p'))throw new Error('regra livre recusou')});
+T('Sequência longa + trinca (4+3+... Cacheta 10)',()=>{const e=mk(['3p','4p','5p','6p','Jc','Je','Jo','8c','9c','10c','Ke']);if(bater(e,'Ke'))throw new Error('recusou')});
+T('Mão incompleta não bate e não muda nada',()=>{const e=mk(['Ac','2c','4c','5e','6e','7e','Jo','Qo','Ko','9p']);const s=JSON.stringify(e);if(!bater(e,'9p'))throw new Error('bateu errado');if(JSON.stringify(e)!==s)throw new Error('mudou o estado')});
+T('Não pode devolver ao lixo a carta que acabou de pegar dele',()=>{const e=D.novo({modo:'pife',trinca:'naipes',meta:1},2,null);e.turn=0;e.phase='compra';const top=e.lixo[e.lixo.length-1];D.agir(e,0,{a:'lixo'});if(!D.agir(e,0,{a:'descartar',c:top}))throw new Error('aceitou')});
+console.log(`\n${ok} ok, ${bad} falhas`);

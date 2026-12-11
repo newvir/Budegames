@@ -55,3 +55,5 @@
 .tcall{position:absolute;bottom:4%;right:0;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(28px,4vw,40px);background:var(--gold);color:#2a1a04;padding:2px 14px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 8px 18px rgba(0,0,0,.4)}
 @media(max-width:700px){.tfelt{height:62dvh;min-height:380px;border-width:8px}.tt .tnum{font-size:30px}.tpips{display:none}.tseat.e .thand .tcard,.tseat.w .thand .tcard{margin-top:-22px}.tvira{left:8px;top:8px}.tvira small{display:none}}
 @media(max-width:700px){.tplay .tcard{--w:50px}.tplay.e{transform:translate(55%,-50%) rotate(8deg)}.tplay.w{transform:translate(-155%,-50%) rotate(-8deg)}.tseat.e,.tseat.w{z-index:2}}
+
+.thand.mine .tcard.pick{transform:translateY(-22px) scale(1.06);box-shadow:0 0 0 3px var(--gold),0 12px 24px rgba(0,0,0,.45);z-index:3}

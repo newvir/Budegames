@@ -1,0 +1,24 @@
+.fodinha{width:min(100%,960px);display:grid;gap:10px;justify-items:center}
+.fseat{display:grid;justify-items:center;gap:4px;padding:6px 10px;border-radius:14px;background:var(--panel);border:2px solid transparent;min-width:90px}
+.fseat.turn{border-color:var(--gold)}.fseat.dead{opacity:.45}
+.fseat b{font-size:14px;border-left:5px solid var(--tc);padding-left:6px}
+.fbid{font-size:12px;color:var(--mute)}
+.flives{color:#ff5a6e;font-size:11px;letter-spacing:1px;font-family:"Segoe UI Symbol",sans-serif}
+.ftable{width:100%;min-height:clamp(190px,28dvh,260px);display:grid;place-items:center;padding:20px}
+.fvira{position:absolute;left:14px;top:12px;display:grid;justify-items:center;gap:4px}
+.fvira small{font-size:12px;color:#d9f2e2;background:rgba(0,0,0,.35);padding:1px 8px;border-radius:999px}
+.fround{position:absolute;right:14px;top:12px;font-family:"Barlow Condensed";font-weight:700;font-size:18px;color:#d9f2e2}
+.fme{display:grid;justify-items:center;gap:6px}
+.fbids{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:700}
+.fbids .btn{min-width:52px;font-size:20px}
+.fres{display:grid;gap:6px}.fres div{padding:6px 12px;border-radius:10px;background:rgba(0,0,0,.3)}.fres .lose span{color:#ff8a8a;font-weight:800}.fres .ok span{color:#7ee3a1;font-weight:800}
+.fcap{position:relative;display:flex;align-items:center;gap:10px;margin-top:8%}
+.fcap .fface{position:absolute;left:50%;top:-34%;translate:-50% 0;z-index:2;font-size:clamp(34px,4.4vw,50px);color:#f6d7b0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.fcap .fhearts{position:absolute;bottom:-20%;left:50%;translate:-50% 0;color:#ff5a6e;font-size:26px;white-space:nowrap;font-family:"Segoe UI Symbol",sans-serif}
+/* mesmos blocos do Burro */
+.bseats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bfan{display:flex;align-items:center}.bfan .bc{margin-left:-14px}.bfan .bc:first-child{margin-left:0}
+.btrick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end}
+.bplay{display:grid;justify-items:center;gap:4px;font-size:12px;color:#d9f2e2}
+.bplay.win .bc{box-shadow:0 0 0 4px #57c27a,0 0 22px #57c27a}
+.bfan .bc.sm{margin-left:-8px}.bfan .bc.sm:first-child{margin-left:0}

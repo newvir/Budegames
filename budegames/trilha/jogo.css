@@ -1,0 +1,25 @@
+.trilha{display:grid;grid-template-columns:auto auto auto;gap:16px;align-items:center;justify-content:center}
+.trboard{width:min(92vw,calc(100dvh - 240px),600px);aspect-ratio:1;display:block;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45))}
+.trboard .wood{fill:#d9b27a;stroke:#7a4c26;stroke-width:14}
+.trboard .lines{fill:none;stroke:#3b2210;stroke-width:7;stroke-linecap:round}
+.pt .hit{fill:transparent}.pt .dot{fill:#3b2210}
+.pt.can,.pt.dst{cursor:pointer}
+.pt.can .dot{fill:#7a4c26;r:14px}.pt.can:hover .dot{fill:var(--gold);r:18px}
+.pt.dst .dot{fill:#2f9e5c;r:18px;animation:pul 1s ease-in-out infinite}
+@keyframes pul{50%{r:22px}}
+.pt.last .dot{fill:#c98b1d}
+.pc .sh{fill:rgba(0,0,0,.35)}
+.pc.w .disc{fill:#f7f2e4;stroke:#a0947a;stroke-width:3}.pc.w .ring{fill:none;stroke:#cfc3a6;stroke-width:3}
+.pc.b .disc{fill:#2b2b2b;stroke:#000;stroke-width:3}.pc.b .ring{fill:none;stroke:#4a4a4a;stroke-width:3}
+.pc.can{cursor:pointer}.pc.can .disc{stroke:var(--gold);stroke-width:6}
+.pc.sel .disc{stroke:#2f9e5c;stroke-width:9}
+.pc.rem{cursor:pointer}.pc.rem .disc{stroke:#e0453a;stroke-width:8;animation:shk .5s ease-in-out infinite}
+@keyframes shk{50%{stroke-width:12}}
+.pc.mill .ring{stroke:var(--gold);stroke-width:5}
+.pc.new{animation:drop .3s ease-out}@keyframes drop{from{opacity:0;transform:translateY(-20px)}}
+.gone path{stroke:#e0453a;stroke-width:6;stroke-linecap:round;opacity:.8}
+.trstack{display:grid;gap:8px;justify-items:center;font-size:14px;max-width:90px;text-align:center}
+.trstack div{display:grid;grid-template-columns:repeat(3,22px);gap:4px}
+.trstack i{width:22px;height:22px;border-radius:50%;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.trstack i.w{background:#f7f2e4;border:2px solid #a0947a}.trstack i.b{background:#2b2b2b;border:2px solid #000}
+@media(max-width:900px){.trilha{grid-template-columns:minmax(0,1fr) minmax(0,1fr);justify-items:center}.trboard{grid-column:1/-1;grid-row:2;width:min(94vw,560px)}.trstack{max-width:none}.trstack div{grid-template-columns:repeat(9,16px)}.trstack i{width:16px;height:16px}}

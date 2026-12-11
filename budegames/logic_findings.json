@@ -1,0 +1,18 @@
+{
+ "stats": {
+  "games": 500,
+  "actions": 72019,
+  "plays": 47883,
+  "jumpins": 2078,
+  "draws": 9912,
+  "timeouts": 421,
+  "drops": 508,
+  "rejoins": 103,
+  "html": 68758,
+  "finished": 500,
+  "stuck": 0,
+  "maxHand": 41,
+  "longest": 955
+ },
+ "findings": []
+}

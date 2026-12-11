@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Fredoka:wght@600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="comum/cartas.css">
 <style>
 :root{--ink:#f4f0e4;--mute:#b5c6ba;--gold:#e9b84a;--wood:#7a4c26;--wood2:#3b2210;--felt:#14653f;--felt2:#0a3d26;--panel:rgba(6,24,16,.78);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
@@ -112,6 +113,36 @@ footer{color:var(--mute);font-size:14px;display:grid;gap:6px}
 footer p{margin:0}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* cartas de baralho na página inicial */
+.bcap{position:relative;width:80%;height:78%;display:grid;place-items:center}
+.bcap .bc{position:absolute;transform:rotate(var(--rot));--w:clamp(50px,6.2vw,72px)}
+.bcap .bc:nth-child(1){translate:-84% 4%}
+.bcap .bc:nth-child(2){translate:-30% -6%}
+.bcap .bc:nth-child(3){translate:30% -6%}
+.bcap .bc:nth-child(4){translate:84% 4%}
+.pcapc{position:relative;width:84%;height:74%}
+.pcapc .bc{position:absolute;left:calc(2% + var(--k) * 11.5%);top:calc(18% + (var(--k) > 2) * 10%);transform:rotate(calc(-12deg + var(--k) * 5deg))}
+.fcap{position:relative;display:flex;align-items:center;gap:10px;margin-top:8%}
+.fcap .fface{position:absolute;left:50%;top:-34%;translate:-50% 0;z-index:2;font-size:clamp(34px,4.4vw,50px);color:#f6d7b0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.fcap .fhearts{position:absolute;bottom:-20%;left:50%;translate:-50% 0;color:#ff5a6e;font-size:26px;white-space:nowrap;font-family:"Segoe UI Symbol",sans-serif}
+.scap{position:relative;width:80%;height:74%;display:grid;place-items:center}
+.scap .bc{position:absolute;transform:rotate(calc(-14deg + var(--k) * 14deg));translate:calc(-60% + var(--k) * 60%) 0}
+.bucap{position:relative;width:86%;height:60%}
+.bucap .bc{position:absolute;left:calc(4% + var(--k) * 11%);top:0;--w:clamp(50px,7vw,70px)}
+.bucall{position:absolute;bottom:-34%;right:2%;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(22px,3vw,32px);background:var(--gold);color:#2a1a04;padding:2px 12px;border-radius:12px;transform:rotate(-5deg)}
+.game.bur .art,.game.sue .art,.game.pif .art,.game.fod .art,.game.bur2 .art{background:radial-gradient(ellipse at 50% 45%,#1d8455,#0f5a37 60%,#0a3f27)}
+.games.deck .art{height:clamp(170px,20vw,210px);overflow:hidden}
+
+/* futebol de botão */
+.fbcap{position:relative;width:88%;aspect-ratio:1.7;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#2e8f3c 0 10%,#287f35 10% 20%);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.fbcap .fbf{position:absolute;inset:6%;border:2px solid rgba(255,255,255,.7);background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)) center/2px 100% no-repeat}
+.fbcap .fbf::after{content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;translate:-50% -50%;border:2px solid rgba(255,255,255,.7);border-radius:50%}
+.fbd{position:absolute;left:var(--x);top:var(--y);width:13%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;box-shadow:2px 3px 0 rgba(0,0,0,.3)}
+.fbd.r{background:radial-gradient(circle,#fff3e8 0 52%,#d63a2f 54%)}
+.fbd.b{background:radial-gradient(circle,#eaf2ff 0 52%,#2766d1 54%)}
+.fbball{position:absolute;left:52%;top:46%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ccc);box-shadow:1px 2px 0 rgba(0,0,0,.35)}
+.game.fbt .art{background:radial-gradient(ellipse at 50% 45%,#1d8455,#0f5a37 60%,#0a3f27)}
 </style>
 </head>
 <body>
@@ -204,6 +235,63 @@ footer p{margin:0}
         <span class="play"><i class="fa-solid fa-play"></i> Jogar Duelo de Blocos</span>
       </div>
     </a>
+    <a class="game fbt" href="botao/index.html" aria-label="Jogar Futebol de Botão">
+      <div class="art" aria-hidden="true"><div class="fbcap"><span class="fbf"></span><span class="fbd r" style="--x:22%;--y:30%"></span><span class="fbd r" style="--x:22%;--y:70%"></span><span class="fbd r" style="--x:40%;--y:50%"></span><span class="fbd b" style="--x:62%;--y:32%"></span><span class="fbd b" style="--x:66%;--y:68%"></span><span class="fbd b" style="--x:80%;--y:50%"></span><span class="fbball"></span></div></div>
+      <div class="info">
+        <h2>Futebol de Botão</h2>
+        <p>Mire, puxe e solte: cinco botões de cada lado, uma bola e muita tabela. Quem fizer os gols primeiro leva.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 1 contra 1</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Futebol de Botão</span>
+      </div>
+    </a>
+  </main>
+  <h2 class="games-title">Baralho</h2>
+  <main class="games deck">
+    <a class="game bur" href="buraco/index.html" aria-label="Jogar Buraco">
+      <div class="art" aria-hidden="true"><div class="bucap"><span class="bc r lg" style="--k:0" title="5 de ouros"><span class="ix">5<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:1" title="6 de ouros"><span class="ix">6<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:2" title="7 de ouros"><span class="ix">7<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:3" title="8 de ouros"><span class="ix">8<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc joker lg" style="--k:4" title="Coringa"><b>★</b><small>CORINGA</small></span><span class="bc r lg" style="--k:5" title="10 de ouros"><span class="ix">10<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:6" title="Valete de ouros"><span class="ix">J<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bucall">CANASTRA!</span></div></div>
+      <div class="info">
+        <h2>Buraco</h2>
+        <p>Sequências, canastras e o morto: o buraco de família, em duplas ou 1 contra 1. Baixe os jogos, faça canastra limpa e bata primeiro.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 2 ou 4 (duplas)</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Buraco</span>
+      </div>
+    </a>
+    <a class="game sue" href="sueca/index.html" aria-label="Jogar Sueca">
+      <div class="art" aria-hidden="true"><div class="scap"><span class="bc r lg" style="--k:0" title="Ás de copas"><span class="ix">A<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:1" title="7 de copas"><span class="ix">7<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:2" title="Rei de copas"><span class="ix">K<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="strunfo">TRUNFO ♥︎</span></div></div>
+      <div class="info">
+        <h2>Sueca</h2>
+        <p>O clássico das duplas: 10 cartas para cada, trunfo virado e 120 pontos em jogo. Faça mais de 60 com o parceiro para ganhar. Para 4 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-user-group"></i> 4 em duplas</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Sueca</span>
+      </div>
+    </a>
+    <a class="game pif" href="pife/index.html" aria-label="Jogar Cacheta e Pife">
+      <div class="art" aria-hidden="true"><div class="pcapc"><span class="bc r lg" style="--k:0" title="7 de copas"><span class="ix">7<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:1" title="8 de copas"><span class="ix">8<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:2" title="9 de copas"><span class="ix">9<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc  lg" style="--k:3" title="Rei de paus"><span class="ix">K<i>♣︎</i></span><span class="pip">♣︎</span></span><span class="bc  lg" style="--k:4" title="Rei de espadas"><span class="ix">K<i>♠︎</i></span><span class="pip">♠︎</span></span><span class="bc r lg" style="--k:5" title="Rei de ouros"><span class="ix">K<i>♦︎</i></span><span class="pip">♦︎</span></span></div></div>
+      <div class="info">
+        <h2>Cacheta e Pife</h2>
+        <p>Compre, descarte e arrume a mão em trincas e sequências. Quem bater primeiro com a mão inteira formada leva a rodada. De 2 a 6 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 6</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Cacheta e Pife</span>
+      </div>
+    </a>
+    <a class="game fod" href="fodinha/index.html" aria-label="Jogar Fodinha">
+      <div class="art" aria-hidden="true"><div class="fcap"><span class="bc  lg"  title="Ás de paus"><span class="ix">A<i>♣︎</i></span><span class="pip">♣︎</span></span><span class="fface"><i class="fa-solid fa-face-grin-squint"></i></span><span class="bc back lg" ></span><span class="fhearts">❤︎ ❤︎ ❤︎</span></div></div>
+      <div class="info">
+        <h2>Fodinha</h2>
+        <p>Cada um diz quantas vazas vai fazer e paga em vidas o quanto errar. Na rodada de 1 carta, você vê a carta de todo mundo, menos a sua! De 2 a 8 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 8</span><span class="tag"><i class="fa-solid fa-heart"></i> Vidas</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Fodinha</span>
+      </div>
+    </a>
+    <a class="game bur2" href="burro/index.html" aria-label="Jogar Burro">
+      <div class="art" aria-hidden="true"><div class="bcap"><span class="bc  lg" style="--rot:-15deg" title="Rei de espadas"><span class="ix">K<i>♠︎</i></span><span class="pip">♠︎</span></span><span class="bc  lg" style="--rot:-5deg" title="Ás de paus"><span class="ix">A<i>♣︎</i></span><span class="pip">♣︎</span></span><span class="bc r lg" style="--rot:5deg" title="7 de copas"><span class="ix">7<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--rot:15deg" title="2 de ouros"><span class="ix">2<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bcall">BURRO!</span></div></div>
+      <div class="info">
+        <h2>Burro</h2>
+        <p>Jogue a carta do naipe da mesa; quem não tiver compra do monte até achar. Quem ficar sem cartas primeiro sai, e o último com cartas na mão é o burro! De 2 a 6 jogadores.</p>
+        <div class="tags"><span class="tag"><i class="fa-solid fa-users"></i> 2 a 6</span><span class="tag"><i class="fa-solid fa-robot"></i> Robôs</span></div>
+        <span class="play"><i class="fa-solid fa-play"></i> Jogar Burro</span>
+      </div>
+    </a>
   </main>
   <h2 class="games-title">Partidas rápidas</h2>
   <main class="games quick">
@@ -280,7 +368,7 @@ footer p{margin:0}
 <script>
 {
   // nome compartilhado entre os jogos
-  const KEYS = ['jogos-nome', 'qc_name', 'domino-nome', 'damas-nome', 'blocos-nome', 'truco-nome', 'ludo-nome', 'naval-nome', 'lig4-nome', 'velha-nome', 'ppt-nome', 'forca-nome', 'trilha-nome', 'minado-nome'];
+  const KEYS = ['jogos-nome', 'qc_name', 'domino-nome', 'damas-nome', 'blocos-nome', 'truco-nome', 'ludo-nome', 'naval-nome', 'lig4-nome', 'velha-nome', 'ppt-nome', 'forca-nome', 'trilha-nome', 'minado-nome', 'burro-nome', 'pife-nome', 'fodinha-nome', 'sueca-nome', 'buraco-nome', 'botao-nome'];
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const inp = document.getElementById('nome'), saved = document.getElementById('saved');
   inp.value = KEYS.map(get).find(Boolean) || '';

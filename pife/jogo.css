@@ -1,0 +1,19 @@
+.pife{width:min(100%,960px);display:grid;gap:10px;justify-items:center}
+.pseat{display:grid;justify-items:center;gap:4px;padding:6px 10px;border-radius:14px;background:var(--panel);border:2px solid transparent}
+.pseat.turn{border-color:var(--gold)}.pseat b{font-size:14px;border-left:5px solid var(--tc);padding-left:6px}
+.ptable{width:100%;min-height:clamp(190px,28dvh,260px);display:grid;place-items:center;padding:18px}
+.ppiles{display:flex;gap:28px;align-items:flex-end}
+.ppile{display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0;color:#d9f2e2;font-size:13px;cursor:default}
+.ppile.can{cursor:pointer}.ppile.can .bc{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.4)}
+.ppile.can:hover .bc{transform:translateY(-4px)}
+.pempty{display:grid;place-items:center;width:clamp(64px,9.5vw,96px);aspect-ratio:.7;border:2px dashed rgba(255,255,255,.35);border-radius:10px}
+.chand .bc.novo{outline:3px dashed var(--gold);outline-offset:2px}
+.preveal{display:grid;gap:8px;justify-items:center;text-align:center}
+.preveal>div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pgrp{display:inline-flex;padding:6px;border-radius:10px;background:rgba(0,0,0,.25)}.pgrp .bc{margin-left:-10px}.pgrp .bc:first-child{margin-left:0}
+.pcapc{position:relative;width:84%;height:74%}
+.pcapc .bc{position:absolute;left:calc(2% + var(--k) * 11.5%);top:calc(18% + (var(--k) > 2) * 10%);transform:rotate(calc(-12deg + var(--k) * 5deg))}
+/* mesmos blocos do Burro */
+.bseats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bfan{display:flex;align-items:center}.bfan .bc{margin-left:-14px}.bfan .bc:first-child{margin-left:0}
+.bfan .bc.sm{margin-left:-8px}.bfan .bc.sm:first-child{margin-left:0}

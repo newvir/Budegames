@@ -15,6 +15,8 @@
      fim(estado)                     -> null | { vencedores:[i...], empate?:bool, texto }
      status(visao, i, nomes)         -> texto da linha de status
      desenhar(el, visao, ctx)        -> desenha a área do jogo
+     ultima?(visão, nomes, i)        -> frase da última jogada ('{n0} comprou do monte'), mostrada embaixo do status
+     fimEspera?: ms                  -> quanto esperar antes de abrir a janela de fim (padrão 1800)
      tick?(estado)                   -> ms até o próximo passo automático (ex.: dado do Ludo), ou 0
      passo?(estado)                  -> executa o passo automático
    }) */
@@ -28,11 +30,11 @@ const Mesa = (() => {
   let D = null, PID = '';
 
   /* ================= ANFITRIÃO ================= */
-  const H = { people: [], seats: [], cfg: {}, code: '', peer: null, g: null, gseats: [], score: {}, chat: [], botT: null, autoT: null, num: 0, prev: null };
+  const H = { people: [], seats: [], cfg: {}, code: '', peer: null, g: null, gseats: [], score: {}, chat: [], chatN: 0, botT: null, autoT: null, num: 0, prev: null };
   const person = pid => H.people.find(p => p.pid === pid);
   const gIndex = pid => H.g ? H.gseats.indexOf(pid) : -1;
   const fmtH = t => String(t || '').replace(/\{n(\d)\}/g, (_, k) => { const p = person(H.gseats[+k]); return p ? p.name : '?'; });
-  const log = t => { H.chat.push({ sys: 1, text: t }); if (H.chat.length > 80) H.chat.shift(); };
+  const log = (t, k) => { H.chat.push({ sys: 1, text: t, id: ++H.chatN, k }); if (H.chat.length > 80) H.chat.shift(); };
   const maxSeats = () => (typeof D.lugares.max === 'function' ? D.lugares.max(H.cfg) : D.lugares.max);
   function validCount(n) { const L = D.lugares; if (L.validos) return L.validos.includes(n); return n >= L.min && n <= maxSeats(); }
   function start() {
@@ -93,7 +95,7 @@ const Mesa = (() => {
   function hostHandle(pid, m) {
     const p = person(pid); if (!p || !m || typeof m !== 'object') return;
     const isH = pid === PID, g = H.g, inGame = g && !g.__over;
-    if (m.t === 'chat') { const t = String(m.text || '').trim().slice(0, 200); if (t) { H.chat.push({ name: p.name, text: t }); if (H.chat.length > 80) H.chat.shift(); sync(); } return; }
+    if (m.t === 'chat') { const t = String(m.text || '').trim().slice(0, 200); if (t) { H.chat.push({ name: p.name, text: t, id: ++H.chatN, pid: p.pid }); if (H.chat.length > 80) H.chat.shift(); sync(); } return; }
     if (m.t === 'jogo') {
       const gi = gIndex(pid); if (!inGame || gi < 0) return;
       const err = D.agir(g, gi, m.m || {}); if (err) return sendErr(pid, err);
@@ -129,7 +131,7 @@ const Mesa = (() => {
         let nm = name, k = 2; while (H.people.some(x => x.name === nm)) nm = name + ' ' + k++;
         p = { pid, name: nm, conn, seen: Date.now() }; H.people.push(p);
         if (!H.g) { const free = H.seats.findIndex(s => !s); if (free >= 0) H.seats[free] = pid; }
-        log(`${nm} entrou${H.seats.includes(pid) ? '' : ' para assistir'}.`);
+        log(`${nm} entrou${H.seats.includes(pid) ? '' : ' para assistir'}.`, 'entrou');
       }
       conn._pid = p.pid; sync(); return schedule();
     }
@@ -142,8 +144,8 @@ const Mesa = (() => {
   function dropPerson(p) {
     if (!p || p.pid === PID || p.bot) return;
     if (p.conn) { const c = p.conn; p.conn = null; try { c.close(); } catch (e) { } }
-    if (!H.g) { H.people = H.people.filter(x => x !== p); H.seats = H.seats.map(s => s === p.pid ? null : s); log(`${p.name} saiu.`); return sync(); }
-    if (!p.away) { p.away = true; log(H.gseats.includes(p.pid) ? `${p.name} caiu. O robô joga por ele até ele voltar.` : `${p.name} saiu.`); sync(); schedule(); }
+    if (!H.g) { H.people = H.people.filter(x => x !== p); H.seats = H.seats.map(s => s === p.pid ? null : s); log(`${p.name} saiu.`, 'saiu'); return sync(); }
+    if (!p.away) { p.away = true; log(H.gseats.includes(p.pid) ? `${p.name} caiu. O robô joga por ele até ele voltar.` : `${p.name} saiu.`, 'saiu'); sync(); schedule(); }
   }
   setInterval(() => {
     if (!S.isHost) return; const now = Date.now();
@@ -213,42 +215,53 @@ const Mesa = (() => {
     S.peer = null; S.conn = null; S.isHost = false; S.retry = 0; banner(''); V = null; render();
   }
 
-  /* ---------- som ---------- */
-  let AC = null, muted = store('mesa-mudo') === '1';
-  function som(kind) {
-    if (muted) return;
-    try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      const t = AC.currentTime;
-      if (kind === 'clack' || kind === 'carta') {
-        const n = AC.createBuffer(1, AC.sampleRate * .07, AC.sampleRate), d = n.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 5);
-        const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = kind === 'carta' ? 3200 : 1500; f.Q.value = 1.2; g.gain.value = .7;
-        s.buffer = n; s.connect(f).connect(g).connect(AC.destination); s.start(); return;
-      }
-      const o = AC.createOscillator(), g = AC.createGain(); o.connect(g).connect(AC.destination);
-      const P = { vez: [660, .12, .06, 'sine'], ok: [520, .25, .1, 'triangle'], ruim: [140, .35, .12, 'sawtooth'], agua: [240, .3, .08, 'sine'], fogo: [90, .45, .2, 'sawtooth'], dado: [400, .05, .05, 'square'], vitoria: [523, .6, .12, 'triangle'] }[kind] || [300, .05, .05, 'sine'];
-      o.type = P[3]; o.frequency.setValueAtTime(P[0], t);
-      if (kind === 'ok' || kind === 'vitoria') o.frequency.exponentialRampToValueAtTime(P[0] * 2, t + P[1]); if (kind === 'ruim' || kind === 'fogo' || kind === 'agua') o.frequency.exponentialRampToValueAtTime(P[0] / 2, t + P[1]);
-      g.gain.setValueAtTime(P[2], t); g.gain.exponentialRampToValueAtTime(.001, t + P[1]); o.start(t); o.stop(t + P[1] + .02);
-    } catch (e) { }
-  }
+  /* ---------- som (comum/sons.js) ---------- */
+  const APELIDO = { clack: 'pedra', ok: 'certo', ruim: 'errado', fogo: 'explosao' };
+  function som(kind, o) { if (typeof Sons !== 'undefined') Sons.tocar(APELIDO[kind] || kind, o); }
 
   /* ================= TELA ================= */
   let toastT;
+  /* aviso de vez: faixa fixa no rodapé, título da aba e vibração */
+  const TITULO0 = typeof document !== 'undefined' ? document.title : '';
+  function avisoVez(mine, txt, chegou) {
+    const b = $('#mTurn'); if (!b) return;
+    b.hidden = !mine; b.querySelector('span').textContent = txt; document.body.classList.toggle('mvez', mine);
+    document.title = mine ? '● Sua vez · ' + TITULO0 : TITULO0;
+    if (chegou && mine) { som('vez'); try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { } b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  }
+  /* o texto que a pessoa está digitando sobrevive ao redesenho */
+  function guardaTexto(area) {
+    const a = document.activeElement, out = { vals: {}, foco: null };
+    area.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea').forEach((el, k) => { const key = el.id || el.name || ('#' + k); out.vals[key] = el.value; if (el === a) out.foco = { key, s: el.selectionStart, e: el.selectionEnd }; });
+    return out;
+  }
+  function voltaTexto(area, keep) {
+    area.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea').forEach((el, k) => {
+      const key = el.id || el.name || ('#' + k);
+      if (keep.vals[key] && !el.value) el.value = keep.vals[key];
+      if (keep.foco && keep.foco.key === key && !el.disabled) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.foco.s, keep.foco.e); } catch (e) { } }
+    });
+  }
   function toast(s) { const t = $('#mToast'); if (!t) return; t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+  let freshState = false, lastDrawn = null, endAt = 0, endT = null, turnWas = false;
   function onState(v) {
-    prevV = V; V = v;
-    if (prevV && prevV.g && v.g && prevV.g.id === v.g.id && !prevV.g.over && v.g.over) endHidden = false;
+    prevV = V; V = v; freshState = true;
+    if (!prevV) { const t = $('#mToast'); if (t && /^Conectando/.test(t.textContent)) t.hidden = true; } // conectou: some o aviso
+    // sons de sala: mensagem nova, alguém entrou ou saiu, partida começou
+    if (prevV && v.chat) { const seen = prevV.chat && prevV.chat.length ? Math.max(...prevV.chat.map(m => m.id || 0)) : 0; const novos = v.chat.filter(m => (m.id || 0) > seen);
+      const k = novos.find(m => !m.sys && m.pid !== v.me) ? 'msg' : novos.find(m => m.k === 'entrou') ? 'entrou' : novos.find(m => m.k === 'saiu') ? 'saiu' : null; if (k) som(k); }
+    if (v.g && prevV && (!prevV.g || prevV.g.id !== v.g.id)) som(D.somInicio || 'inicio');
+    if (prevV && prevV.g && v.g && prevV.g.id === v.g.id && !prevV.g.over && v.g.over) { endHidden = false; endAt = Date.now() + (D.fimEspera || 1800); } // deixa ver a jogada final antes da janela
     if (v.g && (!prevV || !prevV.g || prevV.g.id !== v.g.id)) endHidden = false;
-    render();
+    render(); freshState = false;
   }
   const fmt = t => String(t || '').replace(/\{n(\d)\}/g, (_, k) => nomes()[+k] || '?');
   const nomes = () => V && V.g ? V.g.seats.map(pid => { const p = V.people.find(x => x.pid === pid); return p ? p.name : '?'; }) : [];
   function render() {
     const ph = !V ? 'home' : !V.g ? 'lobby' : 'game';
     $('#mHome').hidden = ph !== 'home'; $('#mLobby').hidden = ph !== 'lobby'; $('#mGame').hidden = ph !== 'game';
-    if (ph !== 'game') $('#mEnd').hidden = true;
+    if (ph !== 'game') $('#mEnd').hidden = true
+    if (ph !== 'game') { const b = $('#mTurn'); if (b) b.hidden = true; document.body.classList.remove('mvez'); document.title = TITULO0; }
     if (ph === 'lobby') renderLobby(); else if (ph === 'game') renderGame();
   }
   const color = i => (D.cores || [])[i % (D.cores || []).length] || '#666';
@@ -282,11 +295,19 @@ const Mesa = (() => {
     $('#mChipCode').innerHTML = `<i class="fa-solid fa-door-open"></i> Sala ${esc(V.code)}`;
     $('#mStrip').innerHTML = G.seats.map((pid, i) => { const p = V.people.find(x => x.pid === pid) || {};
       return `<div class="pchip ${!G.over && G.vez.includes(i) ? 'turn' : ''} ${p.away ? 'away' : ''}"><span class="tag" style="background:${color(i)}">${esc((ns[i] || '?')[0].toUpperCase())}</span><span><b>${esc(ns[i])}</b>${pid === V.me ? ' <span class="mute">(você)</span>' : ''}${p.bot ? ' <i class="fa-solid fa-robot mute"></i>' : ''}${p.away ? ' <span class="mute">· caiu</span>' : ''}${D.extraChip ? D.extraChip(G.v, i) : ''}</span></div>`; }).join('');
-    const st = $('#mStatus'), mine = !G.over && G.vez.includes(gi);
-    st.className = 'mstatus' + (mine ? ' me' : ''); st.textContent = G.over ? fmt(G.over.texto || 'Fim de partida') : D.status(G.v, gi, ns);
-    if (prevV && prevV.g && prevV.g.id === G.id && !prevV.g.vez.includes(gi) && mine) som('vez');
-    const ctx = { gi, nomes: ns, cores: D.cores, enviar: m => send({ t: 'jogo', m }), meuTurno: mine, toast, som, anterior: prevV && prevV.g && prevV.g.id === G.id ? prevV.g.v : null, fim: G.over, esc };
-    try { D.desenhar($('#mArea'), G.v, ctx); } catch (e) { console.error(e); }
+    const st = $('#mStatus'), mine = !G.over && G.vez.includes(gi), stTxt = G.over ? fmt(G.over.texto || 'Fim de partida') : D.status(G.v, gi, ns);
+    st.className = 'mstatus' + (mine ? ' me' : ''); st.textContent = stTxt;
+    // última jogada (quando o jogo sabe contar)
+    const ul = D.ultima && !G.over ? fmt(D.ultima(G.v, ns, gi) || '') : ''; const lastEl = $('#mLast'); lastEl.innerHTML = ul ? `<i class="fa-solid fa-clock-rotate-left"></i> ${esc(ul)}` : ''; lastEl.hidden = !ul;
+    avisoVez(mine, stTxt, freshState && prevV && prevV.g && prevV.g.id === G.id && !prevV.g.vez.includes(gi));
+    const sig = JSON.stringify(G.v) + '|' + gi + '|' + !!G.over + '|' + ns.join();
+    const area = $('#mArea');
+    if (freshState || lastDrawn !== sig || area._w !== area.clientWidth) { // redimensionar não conta como jogada nova
+      const ctx = { gi, nomes: ns, cores: D.cores, enviar: m => send({ t: 'jogo', m }), meuTurno: mine, toast, som, anterior: freshState ? (prevV && prevV.g && prevV.g.id === G.id ? prevV.g.v : null) : G.v, fim: G.over, esc };
+      const keep = guardaTexto(area);
+      try { D.desenhar(area, G.v, ctx); } catch (e) { console.error(e); }
+      voltaTexto(area, keep); lastDrawn = sig; area._w = area.clientWidth;
+    }
     let a = '';
     if (S.isHost && !G.over) a += `<button class="btn sm" data-abort><i class="fa-solid fa-xmark"></i> Encerrar partida</button>`;
     if (G.over && endHidden) a += `<button class="btn sm gold" data-showend><i class="fa-solid fa-trophy"></i> Ver resultado</button>`;
@@ -299,9 +320,10 @@ const Mesa = (() => {
   function renderEnd() {
     const G = V.g, m = $('#mEnd');
     if (!G.over || endHidden) { m.hidden = true; return; }
+    if (Date.now() < endAt) { m.hidden = true; clearTimeout(endT); endT = setTimeout(() => { if (V && V.g === G) { renderEnd(); } }, endAt - Date.now() + 20); return; }
     const r = G.over, ns = nomes(), me = G.gi, isH = S.isHost;
     const won = me >= 0 && !r.empate && r.vencedores.includes(me);
-    if (prevV && prevV.g && prevV.g.id === G.id && !prevV.g.over) som(won ? 'vitoria' : r.empate ? 'ok' : 'ruim');
+    if (m.hidden && m._g !== G.id + ':' + JSON.stringify(r)) { m._g = G.id + ':' + JSON.stringify(r); som(me < 0 ? 'ponto' : won ? 'vitoria' : r.empate ? 'empate' : 'derrota'); }
     const head = r.empate ? 'Empate' : me >= 0 ? (won ? 'Você venceu!' : 'Não foi dessa vez') : r.vencedores.map(i => esc(ns[i])).join(' e ') + ' venceu';
     $('#mEndBody').innerHTML = `<p class="mute" style="margin:0">Fim da partida</p><h2 style="font-size:40px;color:var(--gold)">${head}</h2><p style="margin:0">${esc(fmt(r.texto))}</p>
       <ul class="score">${G.seats.map((pid, i) => `<li><span class="tag" style="width:12px;height:12px;border-radius:50%;background:${color(i)}"></span><span class="nm">${esc(ns[i])}</span><span class="pt">${String(V.score[pid] || 0).replace('.5', '½')}</span></li>`).join('')}</ul>
@@ -352,7 +374,7 @@ const Mesa = (() => {
   <header class="hdr"><a class="logo" href="../index.html" title="Budegames" aria-label="Budegames"></a><span class="gname">· ${esc(D.titulo)}</span><span class="chip" id="mChipCode"></span><span class="sp"></span>
     <button class="btn sm" id="mMute" aria-label="Som"></button><button class="btn sm" data-help aria-label="Como jogar"><i class="fa-regular fa-circle-question"></i></button><button class="btn sm red" id="mQuit" aria-label="Sair"><i class="fa-solid fa-door-open"></i></button></header>
   <div class="mgame">
-    <div class="mmain"><div class="pstrip" id="mStrip"></div><div class="mstatus" id="mStatus"></div><div id="mArea"></div><div class="macts" id="mActs"></div></div>
+    <div class="mmain"><div class="pstrip" id="mStrip"></div><div class="mstatus" id="mStatus"></div><div class="mlast" id="mLast" hidden></div><div id="mArea"></div><div class="macts" id="mActs"></div></div>
     <aside class="mside">
       <div class="card"><h3 style="font-size:20px">Placar da sala</h3><ul class="score" id="mScore"></ul></div>
       <div class="card"><h3 style="font-size:20px">Conversa</h3><div class="chatbox" id="mChat"></div>
@@ -360,6 +382,7 @@ const Mesa = (() => {
     </aside>
   </div>
 </section>
+<div class="mturn" id="mTurn" hidden><i class="fa-solid fa-hand-pointer"></i> <b>SUA VEZ</b> <span></span></div>
 <div class="modal" id="mEnd" hidden><div class="card" id="mEndBody"></div></div>
 <div class="modal" id="mHelp" hidden><div class="card help"><h2>Como jogar ${esc(D.titulo)}</h2><ul>${D.regras}</ul><button class="btn gold" id="mHelpClose">Entendi</button></div></div>
 <div class="toast" id="mToast" hidden></div>
@@ -378,8 +401,7 @@ const Mesa = (() => {
     $('#mStart').onclick = () => send({ t: 'start' });
     $('#mLeave').onclick = leave;
     $('#mQuit').onclick = () => { const b = $('#mQuit'); if (b.dataset.c) { b.dataset.c = ''; leave(); } else { b.dataset.c = '1'; b.innerHTML = S.isHost ? 'Fecha a sala de todos. Toque de novo' : 'Toque de novo para sair'; setTimeout(() => { b.dataset.c = ''; b.innerHTML = '<i class="fa-solid fa-door-open"></i>'; }, 3000); } };
-    const setMute = () => { $('#mMute').innerHTML = `<i class="fa-solid ${muted ? 'fa-volume-xmark' : 'fa-volume-high'}"></i>`; }; setMute();
-    $('#mMute').onclick = () => { muted = !muted; store('mesa-mudo', muted ? '1' : '0'); setMute(); };
+    if (typeof Sons !== 'undefined') Sons.botao($('#mMute'));
     $('#mChatForm').onsubmit = e => { e.preventDefault(); const v = $('#mChatIn').value.trim(); if (v) { send({ t: 'chat', text: v }); $('#mChatIn').value = ''; } };
     $('#mHelpClose').onclick = () => $('#mHelp').hidden = true; $('#mHelp').onclick = e => { if (e.target.id === 'mHelp') $('#mHelp').hidden = true; };
     document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.set; if (k) send({ t: 'set', k, v: e.target.value }); });
@@ -398,7 +420,7 @@ const Mesa = (() => {
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mHelp').hidden) $('#mHelp').hidden = true; });
     window.addEventListener('beforeunload', e => { if (S.isHost && H.people.some(p => p.conn && p.conn.open)) { e.preventDefault(); e.returnValue = ''; } });
-    window.addEventListener('resize', () => { if (V && V.g) renderGame(); });
+    let rzT = null; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (V && V.g) renderGame(); }, 150); });
   }
   function iniciar(def) {
     D = def;

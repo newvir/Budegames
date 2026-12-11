@@ -81,8 +81,7 @@
     },
     visao(e, i) {
       const over = e.win !== null || e.drawAll, safe = e.W * e.H - e.M;
-      const v = { W: e.W, H: e.H, M: e.M, n: e.n, rule: e.rule, win: e.win, drawAll: e.drawAll, t0: e.t0, clock: Date.now() - e.t0, start: e.start, prog: e.opened.map(o => Math.floor(o * 100 / safe)), out: e.out, hit: e.hit, frozen: e.frozen.map(f => Math.max(0, f - (Date.now() - e.t0))), lastBoom: e.lastBoom,
-        masks: e.open.map(o => o.join('')) };
+      const v = { W: e.W, H: e.H, M: e.M, n: e.n, rule: e.rule, win: e.win, drawAll: e.drawAll, t0: e.t0, clock: Date.now() - e.t0, start: e.start, prog: e.opened.map(o => Math.floor(o * 100 / safe)), out: e.out, hit: e.hit, frozen: e.frozen.map(f => Math.max(0, f - (Date.now() - e.t0))), lastBoom: e.lastBoom }; // (as casas abertas dos outros não vão para a tela: o campo é o mesmo para todos e isso entregaria onde não tem mina)
       if (i >= 0) v.cells = e.open[i].map((o, k) => o ? (e.mine[k] ? 9 : e.num[k]) : e.flag[i][k] ? -2 : over && e.mine[k] ? 10 : -1);
       else v.cells = e.open[0].map((o, k) => o ? (e.mine[k] ? 9 : e.num[k]) : over && e.mine[k] ? 10 : -1);
       v.flags = i >= 0 ? e.flag[i].reduce((a, x) => a + x, 0) : 0;
@@ -129,14 +128,14 @@
         R.btns = btns;
         const fb = R.root.querySelector('#mFlag');
         const setFb = () => { if (fb) { fb.className = 'btn sm' + (R.flagMode ? ' gold' : ''); fb.innerHTML = `<i class="fa-solid fa-flag"></i> Modo bandeira ${R.flagMode ? 'ligado' : 'desligado'}`; } };
-        if (fb) fb.onclick = () => { R.flagMode = !R.flagMode; setFb(); }; setFb();
+        if (fb) fb.onclick = () => { R.flagMode = !R.flagMode; setFb(); R.ctx.som('clique'); }; setFb();
         const act = (k, flag) => {
           const V = R.v, C = R.ctx, mine = C.gi;
           if (!(mine >= 0 && C.meuTurno && !V.out[mine] && V.win === null)) return C.toast(mine >= 0 && V.out[mine] ? 'Você está fora desta partida.' : 'Aguarde.');
           if (R.frozenUntil && Date.now() < R.frozenUntil) return C.toast('Travado por causa da mina!');
           const c = V.cells[k];
-          if (flag) { if (c >= 0 && c < 9) return; C.som('clack'); return C.enviar({ a: 'marca', k }); }
-          if (c === -2 || c === 0) return; C.som('clack'); C.enviar({ a: 'abrir', k });
+          if (flag) { if (c >= 0 && c < 9) return; return C.enviar({ a: 'marca', k }); }
+          if (c === -2 || c === 0) return; C.enviar({ a: 'abrir', k });
         };
         let press = null;
         grid.addEventListener('contextmenu', ev => { ev.preventDefault(); const t = ev.target.closest('.mc'); if (t) act(+t.dataset.k, true); });
@@ -156,9 +155,14 @@
         clearTimeout(R.fzT); R.fzT = setTimeout(() => { grid.classList.remove('frozen'); fz.hidden = true; }, v.frozen[me]); }
       else if (!R.frozenUntil || Date.now() >= R.frozenUntil) { grid.classList.remove('frozen'); fz.hidden = true; }
       const opps = [...Array(v.n).keys()].filter(p => p !== me);
-      R.root.querySelector('.mopps').innerHTML = opps.map(p => `<div class="mopp ${v.out[p] ? 'out' : ''}"><b style="color:${ctx.cores[p]}">${ctx.esc(ctx.nomes[p])}</b><canvas width="${v.W}" height="${v.H}" data-p="${p}"></canvas><div class="mbar"><i style="width:${v.prog[p]}%;background:${ctx.cores[p]}"></i></div><span class="mute">${v.out[p] ? 'explodiu' : v.prog[p] + '%'}${v.hit[p] ? ` · ${v.hit[p]} <i class="fa-solid fa-burst"></i>` : ''}</span></div>`).join('');
-      R.root.querySelectorAll('.mopp canvas').forEach(c => { const p = +c.dataset.p, x = c.getContext('2d'), mk = v.masks[p]; x.fillStyle = '#1f2a36'; x.fillRect(0, 0, v.W, v.H); x.fillStyle = v.out[p] ? '#7a2a22' : '#b9c7d6'; for (let k = 0; k < mk.length; k++) if (mk[k] === '1') x.fillRect(k % v.W, Math.floor(k / v.W), 1, 1); });
-      const A = ctx.anterior; if (A && v.lastBoom && JSON.stringify(A.lastBoom) !== JSON.stringify(v.lastBoom)) ctx.som('fogo');
+      R.root.querySelector('.mopps').innerHTML = opps.map(p => `<div class="mopp ${v.out[p] ? 'out' : ''}"><b style="color:${ctx.cores[p]}">${ctx.esc(ctx.nomes[p])}</b><div class="mbar"><i style="width:${v.prog[p]}%;background:${ctx.cores[p]}"></i></div><span class="mute">${v.out[p] ? 'explodiu' : v.prog[p] + '%'}${v.hit[p] ? ` · ${v.hit[p]} <i class="fa-solid fa-burst"></i>` : ''}</span></div>`).join('');
+      const A = ctx.anterior;
+      if (A && v.lastBoom && JSON.stringify(A.lastBoom) !== JSON.stringify(v.lastBoom)) ctx.som('explosao', { vol: v.lastBoom.p === me ? 1 : .45 }); // mina de outro: explosão mais longe
+      else if (A && A.cells && me >= 0) { // casas que eu abri e bandeiras
+        let ab = 0, fl = 0; for (let k = 0; k < v.cells.length; k++) { const a = A.cells[k], b = v.cells[k]; if (a < 0 && b >= 0 && b < 9) ab++; if ((a === -2) !== (b === -2)) fl++; }
+        if (ab >= 6) ctx.som('cascata'); else if (ab) ctx.som('abrir'); else if (fl) ctx.som('bandeira');
+      }
+      if (A && me >= 0 && !A.out[me] && v.out[me]) setTimeout(() => ctx.som('ko'), 300);
     }
   });
 })();

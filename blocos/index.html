@@ -203,6 +203,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:5px;backgr
 <div class="netb" id="netBanner" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../comum/sons.js"></script>
 <script>
 /* ===== MOTOR DO DUELO DE BLOCOS (sem DOM: usado pelos jogadores, pelos robôs no anfitrião e pelos testes) =====
    Tabuleiro 10 x 22 (2 linhas escondidas no topo). Rotação SRS com chutes de parede, saco de 7 peças com
@@ -609,21 +610,17 @@ function onState(v) {
   const prev = V; V = v;
   if (v.phase === 'lobby') { G = null; }
   if (v.phase === 'play' && !G && v.inRound.includes(v.me)) { /* reconectou no meio: assiste até a próxima rodada */ }
-  if (prev && prev.phase === 'play' && (v.phase === 'roundEnd' || v.phase === 'matchEnd')) { endDismissed = false; }
+  if (prev && prev.phase === 'play' && (v.phase === 'roundEnd' || v.phase === 'matchEnd')) { endDismissed = false; setTimeout(() => sfx(v.winner === v.me ? 'vitoria' : v.inRound && v.inRound.includes(v.me) ? 'derrota' : 'ponto'), 500); }
+  if (prev && prev.alive && v.alive && v.alive.length < prev.alive.length && v.phase === 'play' && !(prev.alive.includes(v.me) && !v.alive.includes(v.me))) sfx('explosao', { vol: .35 }); // outro jogador caiu
   render();
 }
 
 /* ---------- som ---------- */
 let AC = null;
-function sfx(kind) {
-  if (muted) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.connect(g).connect(AC.destination);
-    const P = { lock: [180, .05, .08, 'square'], clear: [520, .18, .12, 'triangle'], big: [660, .3, .16, 'sawtooth'], gar: [110, .25, .14, 'sawtooth'], move: [300, .02, .03, 'square'], ko: [90, .5, .2, 'sawtooth'] }[kind] || [200, .05, .05, 'square'];
-    o.type = P[3]; o.frequency.setValueAtTime(P[0], t); if (kind === 'clear' || kind === 'big') o.frequency.exponentialRampToValueAtTime(P[0] * 2, t + P[1]); if (kind === 'gar' || kind === 'ko') o.frequency.exponentialRampToValueAtTime(P[0] / 2, t + P[1]);
-    g.gain.setValueAtTime(P[2], t); g.gain.exponentialRampToValueAtTime(.001, t + P[1]); o.start(t); o.stop(t + P[1] + .02);
-  } catch (e) { }
+let hardAt = 0; const lastHard = () => Date.now() - hardAt < 80; // a queda rápida já tem som próprio
+function sfx(kind, o) { // sons em comum/sons.js
+  const N = { lock: 'travar', clear: 'linha', big: 'tetra', gar: 'lixo', move: 'mover', ko: 'ko', rot: 'girar', hard: 'queda', hold: 'virar', tic: 'tic', ja: 'grito' }[kind] || kind;
+  if (typeof Sons !== 'undefined') Sons.tocar(N, o);
 }
 
 /* ---------- desenho ---------- */
@@ -717,14 +714,14 @@ function frame(now) {
   const dt = Math.min(80, now - lastT); lastT = now;
   if (V && V.phase !== 'lobby' && G) {
     const cd = startAt - Date.now(), cnt = $('#count');
-    if (cd > 0) { cnt.hidden = false; cnt.textContent = Math.ceil(cd / 1000); }
-    else if (cd > -700) { cnt.hidden = false; cnt.textContent = 'JÁ!'; }
+    if (cd > 0) { cnt.hidden = false; const n = Math.ceil(cd / 1000); if (cnt.textContent !== String(n)) { cnt.textContent = n; if (n <= 3) sfx('tic'); } }
+    else if (cd > -700) { cnt.hidden = false; if (cnt.textContent !== 'JÁ!') { cnt.textContent = 'JÁ!'; sfx('ja'); } }
     else cnt.hidden = true;
     if (cd <= 0 && G.alive && !G.stopped) {
       // repetição das setas (DAS 150 ms, ARR 35 ms)
       const dir = keys.left && !keys.right ? -1 : keys.right && !keys.left ? 1 : 0;
       if (dir !== rep.dir) { rep.dir = dir; rep.t = 0; rep.das = false; }
-      else if (dir) { rep.t += dt; const lim = rep.das ? 35 : 150; while (rep.t >= lim) { rep.t -= rep.das ? 35 : 150; rep.das = true; G.move(dir); } }
+      else if (dir) { rep.t += dt; const lim = rep.das ? 35 : 150; while (rep.t >= lim) { rep.t -= rep.das ? 35 : 150; rep.das = true; if (G.move(dir)) sfx('move', { vol: .6 }); } }
       G.update(dt, keys.soft);
       handleEvents();
       const sn = G.snapshot();
@@ -739,15 +736,15 @@ function handleEvents() {
   for (const e of G.events.splice(0)) {
     if (e.t === 'atk') { send({ t: 'atk', n: e.n }); }
     else if (e.t === 'dead') { sfx('ko'); $('#overMe').hidden = false; $('#overMe').textContent = 'Fim para você!'; send({ t: 'snap', b: G.snapshot(), inc: 0, lines: G.lines, sent: G.sent }); send({ t: 'dead' }); }
-    else if (e.t === 'lock') { if (e.lines) { sfx(e.lines >= 4 || e.tspin ? 'big' : 'clear'); } else sfx('lock'); if (e.label) popup(e.label); }
+    else if (e.t === 'lock') { if (e.lines) { sfx(e.lines >= 4 || e.tspin ? 'big' : 'clear'); } else if (!lastHard()) sfx('lock'); if (e.label) popup(e.label); }
     else if (e.t === 'press') { if (!G.pressWarned) { G.pressWarned = true; popup('PRESSÃO!'); } }
   }
 }
 function act(k) {
   if (!G || !G.alive || G.stopped || Date.now() < startAt) return;
-  if (k === 'left') G.move(-1); else if (k === 'right') G.move(1);
-  else if (k === 'cw' || k === 'cw2') G.rotate(1); else if (k === 'ccw') G.rotate(-1);
-  else if (k === 'hard') G.hard(); else if (k === 'hold') G.doHold(); else if (k === 'soft') G.soft();
+  if (k === 'left') { if (G.move(-1)) sfx('move'); } else if (k === 'right') { if (G.move(1)) sfx('move'); }
+  else if (k === 'cw' || k === 'cw2') { if (G.rotate(1)) sfx('rot'); } else if (k === 'ccw') { if (G.rotate(-1)) sfx('rot'); }
+  else if (k === 'hard') { sfx('hard'); hardAt = Date.now(); G.hard(); } else if (k === 'hold') { G.doHold(); sfx('hold'); } else if (k === 'soft') G.soft();
   handleEvents();
 }
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'soft', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw', ControlLeft: 'ccw', ControlRight: 'ccw', Space: 'hard', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold' };
@@ -827,8 +824,7 @@ $('#sSpeed').onchange = e => send({ t: 'set', k: 'speed', v: +e.target.value });
 $('#btnStart').onclick = () => send({ t: 'start' });
 $('#btnLeave').onclick = leave;
 $('#btnQuit').onclick = () => { const b = $('#btnQuit'); if (b.dataset.c) { b.dataset.c = ''; leave(); } else { b.dataset.c = '1'; b.innerHTML = S.isHost ? 'Fecha a sala de todos. Toque de novo' : 'Toque de novo para sair'; setTimeout(() => { b.dataset.c = ''; b.innerHTML = '<i class="fa-solid fa-door-open"></i>'; }, 3000); } };
-const setMute = () => { $('#btnMute').innerHTML = `<i class="fa-solid ${muted ? 'fa-volume-xmark' : 'fa-volume-high'}"></i>`; }; setMute();
-$('#btnMute').onclick = () => { muted = !muted; store('blocos-mudo', muted ? '1' : '0'); setMute(); };
+if (typeof Sons !== 'undefined') Sons.botao($('#btnMute'));
 window.addEventListener('resize', () => layout());
 window.addEventListener('beforeunload', e => { if (S.isHost && H.people.some(p => p.conn && p.conn.open)) { e.preventDefault(); e.returnValue = ''; } });
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; if (isTouch) document.body.classList.add('touch');

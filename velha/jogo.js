@@ -44,15 +44,16 @@
       for (const k of free) { e.b[k] = i; const v = mm(e.b, 1 - i, i); e.b[k] = -1; if (v > best + 1e-9) { best = v; opts = [k]; } else if (Math.abs(v - best) < 1e-9) opts.push(k); }
       return { k: opts[Math.floor(Math.random() * opts.length)] };
     },
-    status: (v, i, ns) => i < 0 ? `Vez de ${ns[v.turn]} (${v.turn === v.first ? 'X' : 'O'})` : v.turn === i ? `Sua vez: você joga com ${i === v.first ? 'X' : 'O'}` : `Vez de ${ns[v.turn]}`,
+    status: (v, i, ns) => i < 0 ? `Vez de ${ns[v.turn]} (${v.turn === v.first ? 'X' : 'O'})` : v.turn === i ? `Sua vez: você joga com ${i === v.first ? 'X' : 'O'}` : `Vez de ${ns[v.turn]} · você é ${i === v.first ? 'X' : 'O'}`,
+    extraChip: (v, i) => ` <b style="margin-left:4px">${i === v.first ? 'X' : 'O'}</b>`,
     desenhar(el, v, ctx) {
       const can = ctx.meuTurno, ant = ctx.anterior;
-      const mark = p => p < 0 ? '' : (p === v.first ? X : O);
+      const mark = p => p < 0 ? '' : (p === v.first ? X : O).replace('<svg ', `<svg style="stroke:${ctx.cores[p]}" `); // a cor da marca é a cor de quem jogou (igual ao chip)
       el.innerHTML = `<div class="velha">${v.b.map((p, k) => `<button class="vc ${p < 0 && can ? 'can' : ''} ${v.win && v.win.line.includes(k) ? 'win' : ''} ${ant && ant.b[k] < 0 && p >= 0 ? 'new' : ''}" data-k="${k}" ${p >= 0 || !can ? 'tabindex="-1"' : ''} aria-label="casa ${k + 1}${p >= 0 ? (p === v.first ? ': X' : ': O') : ''}">${mark(p)}${p < 0 && can ? `<span class="ghost">${ctx.gi === v.first ? X : O}</span>` : ''}</button>`).join('')}
         <svg class="grid" viewBox="0 0 300 300" aria-hidden="true"><path d="M100 12v276M200 12v276M12 100h276M12 200h276"/></svg>
         ${v.win ? (() => { const a = v.win.line[0], b = v.win.line[2], cx = k => (k % 3) * 100 + 50, cy = k => Math.floor(k / 3) * 100 + 50; return `<svg class="wl" viewBox="0 0 300 300" aria-hidden="true"><path pathLength="1" d="M${cx(a) - (cx(b) - cx(a)) * .18} ${cy(a) - (cy(b) - cy(a)) * .18}L${cx(b) + (cx(b) - cx(a)) * .18} ${cy(b) + (cy(b) - cy(a)) * .18}"/></svg>`; })() : ''}</div>`;
-      el.querySelectorAll('.vc').forEach(b => b.onclick = () => { if (!ctx.meuTurno) return ctx.toast('Aguarde a sua vez.'); if (v.b[+b.dataset.k] >= 0) return; ctx.som('clack'); ctx.enviar({ k: +b.dataset.k }); });
-      if (ant && v.last >= 0 && ant.b[v.last] < 0 && v.b[v.last] !== ctx.gi) ctx.som('clack');
+      el.querySelectorAll('.vc').forEach(b => b.onclick = () => { if (!ctx.meuTurno) return ctx.toast('Aguarde a sua vez.'); if (v.b[+b.dataset.k] >= 0) return; ctx.enviar({ k: +b.dataset.k }); });
+      if (ant && v.last >= 0 && ant.b[v.last] < 0) ctx.som('giz');
     }
   });
 })();

@@ -206,7 +206,7 @@ label.f{display:grid;gap:5px;font-size:14px;color:var(--mute)}
 <!-- ===== MESA ===== -->
 <section id="game" hidden>
   <header class="hdr"><a class="brand" href="../index.html" title="Budegames · outros jogos"><img src="../img/logo-horizontal.png" alt="Budegames" style="height:40px;display:block"></a><span class="mute" style="font-size:20px">·</span><span style="font-size:20px">Damas</span><span class="chip" id="chipCode"></span><span class="sp"></span>
-    <button class="btn sm" data-help aria-label="Regras"><i class="fa-regular fa-circle-question"></i></button>
+    <button class="btn sm" id="btnMute" aria-label="Som"></button><button class="btn sm" data-help aria-label="Regras"><i class="fa-regular fa-circle-question"></i></button>
     <button class="btn sm red" id="btnQuit" aria-label="Sair"><i class="fa-solid fa-door-open"></i></button></header>
   <div class="glay">
     <div class="ginfo">
@@ -242,6 +242,7 @@ label.f{display:grid;gap:5px;font-size:14px;color:var(--mute)}
 <div class="netb" id="netBanner" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../comum/sons.js"></script>
 <script>
 /* ===== MOTOR DAS DAMAS (sem DOM; usado pelo anfitrião, pelos jogadores e pelos testes) =====
    Casas: índice r*N+c, linha 0 no topo. Peças: 1 pedra branca, 2 dama branca, -1 pedra preta, -2 dama preta.
@@ -601,14 +602,9 @@ function leave() {
   S.peer = null; S.conn = null; S.isHost = false; S.retry = 0; banner(''); V = null; sel = []; render();
 }
 
-/* ---------- som ---------- */
-let AC = null;
-function clack(strong) {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = AC.createBuffer(1, AC.sampleRate * .07, AC.sampleRate), d = n.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 5);
-    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = strong ? 900 : 1500; f.Q.value = 1.4; g.gain.value = strong ? 1 : .55;
-    s.buffer = n; s.connect(f).connect(g).connect(AC.destination); s.start(); } catch (e) { }
-}
+/* ---------- som (comum/sons.js) ---------- */
+const som = (n, o) => { if (typeof Sons !== 'undefined') Sons.tocar(n, o); };
+const kings = (b, sd) => b.reduce((a, x) => a + (x === 2 * sd ? 1 : 0), 0);
 
 /* ================= TELA ================= */
 let toastT;
@@ -616,7 +612,20 @@ function toast(s) { const t = $('#toast'); t.textContent = s; t.hidden = false; 
 function onState(v) {
   const prev = V; V = v;
   if (!v.g || v.g.phase !== 'play' || !prev || !prev.g || prev.g.id !== v.g.id || (prev.g.last && v.g.last && prev.g.last.n !== v.g.last.n) || (!prev.g.last && v.g.last)) sel = [];
-  if (prev && prev.g && v.g && v.g.last && (!prev.g.last || prev.g.last.n !== v.g.last.n) && prev.g.id === v.g.id) clack(v.g.last.caps.length > 0);
+  if (prev && prev.g && v.g && v.g.last && (!prev.g.last || prev.g.last.n !== v.g.last.n) && prev.g.id === v.g.id) {
+    // a pedra pousa no fim da animação (260 ms); cada peça tomada faz seu som; virou dama, toca a coroa
+    const L = v.g.last; setTimeout(() => som('pedra'), 230);
+    L.caps.forEach((_, q) => setTimeout(() => som('captura'), 330 + q * 160));
+    if (kings(v.g.board, L.side) > kings(prev.g.board, L.side)) setTimeout(() => som('coroa'), 380 + L.caps.length * 160);
+    const mySide = v.seats && v.seats.w === v.me ? 1 : v.seats && v.seats.b === v.me ? -1 : 0;
+    if (v.g.phase === 'play' && mySide && v.g.turn === mySide && L.side !== mySide) setTimeout(() => som('vez', { vol: .5 }), 500);
+  }
+  if (prev && prev.g && v.g && prev.g.id === v.g.id && prev.g.phase === 'play' && v.g.phase === 'over' && v.g.result) {
+    const r = v.g.result, mySide = v.seats.w === v.me ? 1 : v.seats.b === v.me ? -1 : 0;
+    setTimeout(() => som(r.type !== 'win' ? 'empate' : !mySide ? 'ponto' : r.side === mySide ? 'vitoria' : 'derrota'), 600);
+  }
+  if (v.g && prev && (!prev.g || prev.g.id !== v.g.id)) som('inicio');
+  if (prev && prev.chat && v.chat && v.chat.length && JSON.stringify(prev.chat[prev.chat.length - 1]) !== JSON.stringify(v.chat[v.chat.length - 1])) { const m = v.chat[v.chat.length - 1]; const me = (v.people.find(p => p.pid === v.me) || {}).name; if (!m.sys && m.name !== me) som('msg'); else if (m.sys && / entrou/.test(m.text)) som('entrou'); else if (m.sys && / saiu| caiu/.test(m.text)) som('saiu'); }
   if (prev && v.g && prev.g && prev.g.phase === 'play' && v.g.phase === 'over') endShown = false;
   v.recv = Date.now();
   render();
@@ -722,7 +731,7 @@ function renderGame() {
     if (g.drawOffer === -side) a += `<span class="chip"><i class="fa-solid fa-handshake"></i> Empate proposto</span><button class="btn sm gold" data-draw="yes">Aceitar</button><button class="btn sm" data-draw="no">Recusar</button>`;
     else if (g.drawOffer === side) a += `<span class="chip mute">Aguardando resposta do empate</span>`;
     else a += `<button class="btn sm" data-draw="offer"><i class="fa-solid fa-handshake"></i> Propor empate</button>`;
-    a += `<button class="btn sm red" data-resign><i class="fa-solid fa-flag"></i> Desistir</button>`;
+    a += Date.now() < (window.__desArm || 0) ? `<button class="btn sm red" data-resign data-c="1">Toque de novo para desistir</button>` : `<button class="btn sm red" data-resign><i class="fa-solid fa-flag"></i> Desistir</button>`; // a confirmação sobrevive ao redesenho
   }
   if (S.isHost && g.phase === 'play') a += `<button class="btn sm" data-abort><i class="fa-solid fa-xmark"></i> Encerrar</button>`;
   if (g.phase === 'over' && endShown) a += `<button class="btn sm gold" data-showend><i class="fa-solid fa-trophy"></i> Ver resultado</button>`;
@@ -759,10 +768,13 @@ function animateLast() {
 }
 
 /* ---------- relógio na tela ---------- */
+let lastTic = 0;
 setInterval(() => {
   if (!V || !V.g || V.g.phase !== 'play' || !V.g.clocks) return;
   const g = V.g, el = document.querySelector(`[data-clk="${g.turn}"]`); if (!el) return;
   const ms = g.clocks[g.turn] - (Date.now() - V.recv); el.innerHTML = fmtClock(ms); el.classList.toggle('low', ms < 20000);
+  const my = V.seats && ((g.turn === 1 && V.seats.w === V.me) || (g.turn === -1 && V.seats.b === V.me)), sec = Math.ceil(ms / 1000);
+  if (my && ms > 0 && ms < 10000 && sec !== lastTic) { lastTic = sec; som(sec <= 3 ? 'alerta' : 'tic'); } // últimos 10 s
 }, 250);
 
 /* ---------- toque no tabuleiro ---------- */
@@ -803,7 +815,7 @@ document.addEventListener('click', e => {
   else if ('swap' in d) send({ t: 'swap' });
   else if ('cancel' in d) { sel = []; renderGame(); }
   else if (d.draw) send({ t: 'draw', a: d.draw });
-  else if ('resign' in d) { if (t.dataset.c) send({ t: 'resign' }); else { t.dataset.c = '1'; t.innerHTML = 'Toque de novo para desistir'; setTimeout(() => { if (t.isConnected) { t.dataset.c = ''; t.innerHTML = '<i class="fa-solid fa-flag"></i> Desistir'; } }, 3000); } }
+  else if ('resign' in d) { if (Date.now() < (window.__desArm || 0)) { window.__desArm = 0; send({ t: 'resign' }); } else { window.__desArm = Date.now() + 3000; t.dataset.c = '1'; t.innerHTML = 'Toque de novo para desistir'; setTimeout(() => { if (t.isConnected && Date.now() >= (window.__desArm || 0)) { t.dataset.c = ''; t.innerHTML = '<i class="fa-solid fa-flag"></i> Desistir'; } }, 3050); } }
   else if ('abort' in d) { if (t.dataset.c) send({ t: 'lobby' }); else { t.dataset.c = '1'; t.innerHTML = 'Toque de novo para encerrar'; setTimeout(() => { if (t.isConnected) { t.dataset.c = ''; t.innerHTML = '<i class="fa-solid fa-xmark"></i> Encerrar'; } }, 3000); } }
   else if ('rematch' in d) send({ t: 'rematch' });
   else if ('tolobby' in d) send({ t: 'lobby' });
@@ -847,6 +859,7 @@ if (/^[A-Z0-9]{5}$/.test(hc)) { $('#codeIn').value = hc; $('#joinTitle').textCon
 try { const r = JSON.parse(sessionStorage.getItem('damas-room') || 'null'); if (r && r.code && r.name) { $('#nameIn').value = r.name; joinRoom(r.name, r.code); } } catch (e) { }
 render();
 }
+if (typeof Sons !== 'undefined') Sons.botao(document.querySelector('#btnMute'));
 </script>
 </body>
 </html>

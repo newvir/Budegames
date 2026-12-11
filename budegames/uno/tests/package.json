@@ -1,0 +1,16 @@
+{
+  "name": "quatro-cores-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node logic.test.js && node visual.test.js",
+    "test:logic": "node logic.test.js",
+    "test:visual": "node visual.test.js",
+    "test:quick": "node logic.test.js && QUICK=1 node visual.test.js"
+  },
+  "devDependencies": {
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.4",
+    "playwright": "^1.50.0"
+  }
+}

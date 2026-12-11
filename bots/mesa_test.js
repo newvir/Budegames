@@ -33,10 +33,12 @@ for (let gnum = 0; gnum < GAMES; gnum++) {
   let e, prev = null;
   try { e = D.novo(cfg, n, prev); } catch (err) { bad('novo() lançou exceção: ' + err.message, JSON.stringify(cfg)); continue; }
   let steps = 0, ended = null;
-  while (steps < 5000) {
+  const LIM = +(process.env.LIMITE || 5000);
+  while (steps < LIM) {
     let r; try { r = D.fim(e); } catch (err) { bad('fim() lançou: ' + err.message, ''); break; }
     if (r) { ended = r; break; }
-    if (D.tick && D.tick(e) > 0) { try { D.passo(e); } catch (x) { bad('passo() lançou: ' + x.message, (x.stack || '').split('\n')[1]); break; } steps++; continue; }
+    // passo automático; se alguém também pode jogar (ex.: relógio da vez), quase sempre a pessoa joga antes do tempo acabar
+    if (D.tick && D.tick(e) > 0 && (!(D.vez(e) || []).length || Math.random() < .08)) { try { D.passo(e); } catch (x) { bad('passo() lançou: ' + x.message, (x.stack || '').split('\n')[1]); break; } steps++; continue; }
     const who = D.vez(e) || [];
     if (!who.length) { bad('Partida sem ninguém para jogar e sem fim', JSON.stringify(D.visao(e, -1)).slice(0, 300)); break; }
     // mensagens inválidas de quem não é a vez e lixo de quem é a vez
@@ -66,7 +68,7 @@ for (let gnum = 0; gnum < GAMES; gnum++) {
     }
   }
   stats.games++; stats.steps += steps; stats.maxSteps = Math.max(stats.maxSteps, steps);
-  if (!ended) { bad('Partida não terminou em 5000 passos', `${n} jogadores, cfg ${JSON.stringify(cfg)}`); continue; }
+  if (!ended) { bad('Partida não terminou em ' + LIM + ' passos', `${n} jogadores, cfg ${JSON.stringify(cfg)}`); continue; }
   if (ended.empate) stats.draws++; else for (const w of ended.vencedores) { const key = lv[w]; stats.byLevel[key] = (stats.byLevel[key] || 0) + 1; }
 }
 console.log(`${D.titulo}: ${stats.games} partidas, ${stats.steps} jogadas (máx ${stats.maxSteps} numa partida), ${stats.draws} empates, vitórias por nível ${JSON.stringify(stats.byLevel)}, ${((Date.now() - t0) / 1000).toFixed(1)}s`);
