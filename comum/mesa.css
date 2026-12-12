@@ -98,3 +98,5 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 @keyframes mturnpop{0%{transform:translateX(-50%) scale(.5);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 body.mvez .toast{bottom:calc(64px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.mstatus{font-size:18px;min-height:0}.mstatus.me{padding:3px 12px;gap:6px}.mstatus .mvz{font-size:15px;padding:0 8px}}
+
+.pchip .tag.bot{padding:2px;overflow:hidden}.pchip .tag.bot img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}

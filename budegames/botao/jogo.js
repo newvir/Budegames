@@ -10,7 +10,7 @@
   // cada arena tem o seu atrito: no gelo tudo desliza, na areia a bola morre rápido
   const FIS = {
     grama: { kd: .9915, kb: .9922, fr: 42, pa: .7 }, quadra: { kd: .9926, kb: .9932, fr: 34, pa: .72 }, salao: { kd: .9922, kb: .9928, fr: 38, pa: .74 },
-    varzea: { kd: .9895, kb: .9898, fr: 62, pa: .62 }, praia: { kd: .9862, kb: .9868, fr: 85, pa: .55 }, gelo: { kd: .9973, kb: .9976, fr: 9, pa: .86 },
+    varzea: { kd: .9895, kb: .9898, fr: 62, pa: .62 }, praia: { kd: .9862, kb: .9868, fr: 85, pa: .55 }, gelo: { kd: .9973, kb: .9976, fr: 9, pa: .86, rc: 150 }, oval: { kd: .9915, kb: .9922, fr: 42, pa: .72, rc: 170 }, rinque: { kd: .9966, kb: .997, fr: 12, pa: .9, rc: 205 },
     noite: { kd: .9915, kb: .9922, fr: 42, pa: .7 }
   };
   const POSTS = [[0, GT], [0, GB], [W, GT], [W, GB]];
@@ -55,7 +55,7 @@
 
   /* ================= FÍSICA ================= */
   function simular(pos, shot, rec, arena) {
-    const F = FIS[arena] || FIS.grama, KD = F.kd, KB = F.kb, FR = F.fr, PA = F.pa;
+    const F = FIS[arena] || FIS.grama, KD = F.kd, KB = F.kb, FR = F.fr, PA = F.pa, RC = F.rc || 0;
     const B = pos.map((p, k) => ({ x: p[0], y: p[1], vx: 0, vy: 0, r: k ? RD : RB, im: k ? 1 : 1 / MB, k }));
     B[shot.k].vx = shot.vx; B[shot.k].vy = shot.vy;
     const ev = [], fr = rec ? [] : null; let gol = -1, tail = 0, step = 0;
@@ -98,6 +98,14 @@
           a.vx -= jn * a.im * nx; a.vy -= jn * a.im * ny; b.vx += jn * b.im * nx; b.vy += jn * b.im * ny;
           if (rec && -vr > 60) ev.push([step, i === 0 ? 'chute' : 'botao', -vr]);
         }
+      }
+      // cantos arredondados (gelo, oval, rinque): a parede curva rebate na direção do centro do arco
+      if (RC) for (let i = 0; i < N; i++) {
+        const b = B[i], cx = b.x < RC ? RC : b.x > W - RC ? W - RC : -1, cy = b.y < RC ? RC : b.y > H - RC ? H - RC : -1;
+        if (cx < 0 || cy < 0) continue;
+        const dx = b.x - cx, dy = b.y - cy, d2 = dx * dx + dy * dy, lim = RC - b.r;
+        if (d2 > lim * lim) { const d = Math.sqrt(d2), nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim;
+          const vn = b.vx * nx + b.vy * ny; if (vn > 0) { if (rec && vn > 120) ev.push([step, 'tabela', vn]); b.vx -= (1 + PA) * vn * nx; b.vy -= (1 + PA) * vn * ny; } }
       }
       // botões nunca ficam dentro do gol (as correções de choque podiam empurrar alguns pixels)
       for (let i = 1; i < N; i++) { const b = B[i]; if (b.x < b.r) { b.x = b.r; if (b.vx < 0) b.vx = -b.vx * PA; } else if (b.x > W - b.r) { b.x = W - b.r; if (b.vx > 0) b.vx = -b.vx * PA; } }
@@ -184,6 +192,8 @@
     salao: { n: 'Salão (taco)', a: '#c98d4f', b: '#bd8247', l: 'rgba(255,255,255,.85)', out: '#3a2414' },
     varzea: { n: 'Várzea (terra)', a: '#b48550', b: '#a97a47', l: 'rgba(255,246,228,.8)', out: '#3d2a18' },
     praia: { n: 'Praia (areia)', a: '#e8cf94', b: '#e2c787', l: 'rgba(30,110,170,.85)', out: '#2c8fb8' },
+    oval: { n: 'Estádio oval (cantos redondos)', a: '#2f9a44', b: '#2a8a3c', l: 'rgba(255,255,255,.8)', out: '#18331f' },
+    rinque: { n: 'Rinque de gelo (bem redondo)', a: '#eaf7fc', b: '#e0f2f9', l: 'rgba(200,40,50,.75)', out: '#0f2236' },
     gelo: { n: 'Gelo (desliza!)', a: '#e9f6fb', b: '#dff1f8', l: 'rgba(200,40,50,.75)', out: '#1d3a52' },
     noite: { n: 'Neon (noite)', a: '#141a3a', b: '#111633', l: '#3ff2ff', out: '#07091a' }
   };
@@ -235,15 +245,25 @@
     c.fillStyle = h; c.beginPath(); c.arc(0, 0, RB, 0, Math.PI * 2); c.fill();
     c.restore();
   }
+  const TORCIDA = typeof Image !== 'undefined' ? new Image() : null;
+  if (TORCIDA) { TORCIDA.onload = () => { if (typeof window !== 'undefined' && window.__fb) window.__fb.key = null; }; TORCIDA.src = 'torcida.webp'; }
   function campoDraw(c, cp) {
     const C = CAMPOS[cp] || CAMPOS.grama; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // textura sempre igual
     c.fillStyle = C.out; c.fillRect(-GD - 60, -60, W + 2 * GD + 120, H + 120);
+    if (TORCIDA && TORCIDA.complete && TORCIDA.naturalWidth && cp !== 'praia') { // torcida em volta do campo
+      const x0 = -GD - 60, y0 = -60, w = W + 2 * GD + 120, h = H + 120, iw = TORCIDA.naturalWidth, ih = TORCIDA.naturalHeight * .62, sc = Math.max(w / iw, h / ih);
+      c.save(); c.globalAlpha = .9; c.drawImage(TORCIDA, 0, 0, iw, ih, x0 + (w - iw * sc) / 2, y0 + (h - ih * sc) / 2, iw * sc, ih * sc); c.globalAlpha = 1;
+      c.fillStyle = cp === 'noite' ? 'rgba(5,6,25,.6)' : 'rgba(0,0,0,.28)'; c.fillRect(x0, y0, w, h); c.restore();
+    }
     if (cp === 'praia') { c.fillStyle = 'rgba(255,255,255,.25)'; for (let k = 0; k < 40; k++) { c.beginPath(); c.ellipse(-GD - 60 + rnd() * (W + 2 * GD + 120), rnd() < .5 ? -40 + rnd() * 30 : H + 10 + rnd() * 30, 30 + rnd() * 40, 3, 0, 0, Math.PI * 2); c.fill(); } }
     for (const [x, y] of PLACAS) { c.fillStyle = cp === 'noite' ? '#ff3fd2' : '#e9b84a'; c.fillRect(x - 150, y - 13, 300, 26); }
-    // piso
+    // piso (nas arenas redondas, recortado com os cantos curvos)
+    const RCd = (FIS[cp] || {}).rc || 0, forma = () => { c.beginPath(); if (RCd) { c.moveTo(RCd, 0); c.arcTo(W, 0, W, H, RCd); c.arcTo(W, H, 0, H, RCd); c.arcTo(0, H, 0, 0, RCd); c.arcTo(0, 0, W, 0, RCd); c.closePath(); } else c.rect(0, 0, W, H); };
+    if (RCd) { c.save(); c.lineWidth = 26; c.strokeStyle = cp === 'oval' ? '#1f5f2c' : '#f4f8fb'; forma(); c.stroke(); c.lineWidth = 6; c.strokeStyle = cp === 'oval' ? '#e9b84a' : '#f2c230'; c.beginPath(); c.save(); c.translate(0, 0); forma(); c.restore(); c.stroke(); c.restore(); } // muretas
+    c.save(); forma(); c.clip();
     if (cp === 'salao') { // tábuas de madeira
       for (let y = 0; y < H; y += 30) for (let x = -(y / 30 % 2) * 60; x < W; x += 120) { c.fillStyle = (Math.floor(x / 120 + y / 30) % 3) ? C.a : C.b; c.fillRect(Math.max(0, x), y, Math.min(120, W - Math.max(0, x)), 30); c.strokeStyle = 'rgba(80,40,10,.25)'; c.lineWidth = 1.5; c.strokeRect(Math.max(0, x), y, Math.min(120, W - Math.max(0, x)), 30); }
-    } else if (cp === 'gelo') {
+    } else if (cp === 'gelo' || cp === 'rinque') {
       const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4fbfe'); g.addColorStop(.5, '#dcf0f8'); g.addColorStop(1, '#eef8fc'); c.fillStyle = g; c.fillRect(0, 0, W, H);
       c.strokeStyle = 'rgba(120,170,200,.35)'; c.lineWidth = 1.2; for (let k = 0; k < 70; k++) { const x = rnd() * W, y = rnd() * H, a = rnd() * 6.28, l = 20 + rnd() * 70; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * .5 + 8, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } // riscos de patins
       c.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(rnd() * W, rnd() * H, 90, 12, -.5, 0, Math.PI * 2); c.fill(); } // brilho
@@ -252,12 +272,13 @@
       for (let k = 0; k < 900; k++) { c.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(rnd() * W, rnd() * H, 1 + rnd() * 2.5, 0, Math.PI * 2); c.fill(); }
       if (cp === 'varzea') for (let k = 0; k < 9; k++) { c.fillStyle = 'rgba(70,120,40,.35)'; c.beginPath(); c.ellipse(rnd() * W, rnd() < .5 ? rnd() * 60 : H - rnd() * 60, 30 + rnd() * 40, 12 + rnd() * 10, rnd(), 0, Math.PI * 2); c.fill(); } // tufos de mato
     } else for (let k = 0; k < 10; k++) { c.fillStyle = k % 2 ? C.a : C.b; c.fillRect(k * W / 10, 0, W / 10, H); }
+    c.restore();
     // linhas
     c.save();
     if (cp === 'noite') { c.shadowColor = C.l; c.shadowBlur = 14; }
     c.strokeStyle = C.l; c.fillStyle = C.l; c.lineWidth = cp === 'praia' ? 6 : 4;
-    c.strokeRect(2, 2, W - 4, H - 4);
-    if (cp === 'gelo') { c.strokeStyle = 'rgba(40,90,200,.6)'; for (const x of [W / 3, W * 2 / 3]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } c.strokeStyle = C.l; } // linhas azuis do hóquei
+    if (RCd) { c.save(); c.translate(W / 2, H / 2); c.scale((W - 8) / W, (H - 8) / H); c.translate(-W / 2, -H / 2); forma(); c.restore(); c.stroke(); } else c.strokeRect(2, 2, W - 4, H - 4);
+    if (cp === 'gelo' || cp === 'rinque') { c.strokeStyle = 'rgba(40,90,200,.6)'; for (const x of [W / 3, W * 2 / 3]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } c.strokeStyle = C.l; } // linhas azuis do hóquei
     c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke();
     c.beginPath(); c.arc(W / 2, H / 2, 90, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.arc(W / 2, H / 2, 6, 0, Math.PI * 2); c.fill();
@@ -275,8 +296,8 @@
       c.save(); c.beginPath(); c.rect(gx, GT, GD, GB - GT); c.clip(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5;
       for (let k = -200; k < 260; k += 12) { c.beginPath(); c.moveTo(gx + k, GT); c.lineTo(gx + k + 200, GB); c.stroke(); c.beginPath(); c.moveTo(gx + k + 200, GT); c.lineTo(gx + k, GB); c.stroke(); }
       c.restore();
-      c.strokeStyle = cp === 'gelo' ? '#d23a3a' : '#f4f4f4'; c.lineWidth = 6; c.beginPath(); c.moveTo(x0, GT); c.lineTo(s ? W + GD : -GD, GT); c.lineTo(s ? W + GD : -GD, GB); c.lineTo(x0, GB); c.stroke();
-      c.fillStyle = cp === 'gelo' ? '#d23a3a' : '#ffffff'; for (const y of [GT, GB]) { c.beginPath(); c.arc(x0, y, RP + 1, 0, Math.PI * 2); c.fill(); }
+      c.strokeStyle = cp === 'gelo' || cp === 'rinque' ? '#d23a3a' : '#f4f4f4'; c.lineWidth = 6; c.beginPath(); c.moveTo(x0, GT); c.lineTo(s ? W + GD : -GD, GT); c.lineTo(s ? W + GD : -GD, GB); c.lineTo(x0, GB); c.stroke();
+      c.fillStyle = cp === 'gelo' || cp === 'rinque' ? '#d23a3a' : '#ffffff'; for (const y of [GT, GB]) { c.beginPath(); c.arc(x0, y, RP + 1, 0, Math.PI * 2); c.fill(); }
     }
   }
 
@@ -373,7 +394,7 @@
     // placar
     const nm = t => ctx.esc(ctx.nomes[t] || '');
     S.top.innerHTML = [0, 1].map(t => `<div class="fbside s${t} ${v.turn === t && v.phase === 'mira' ? 'on' : ''}"><img src="${emblemaURL(v.teams[t])}" alt=""><div><b>${nm(t)}</b><small>${getT(v.teams[t]).n}</small></div><span class="fbsc">${v.score[t]}</span></div>`).join(`<div class="fbmid"><span>até ${v.meta} gol${v.meta > 1 ? 's' : ''}</span><i class="fbtime"><i></i></i></div>`);
-    S.bar.innerHTML = (me >= 0 ? `<button class="btn sm" data-fb="time"><i class="fa-solid fa-shirt"></i> Time e botões</button><button class="fbfb" data-fb="form" title="Trocar formação">${svgForm(FORMS[v.forms[me]] || FORMS.teia)}<span>${(FORMS[v.forms[me]] || FORMS.teia).n}</span></button>` : '') + `<button class="btn sm" data-fb="vol"><i class="fa-solid fa-sliders"></i> Volume</button><span class="mute fbdica">${v.phase === 'mira' ? (v.turn === me ? 'Toque num botão seu, puxe para trás e solte.' : 'Esperando o chute...') : v.phase === 'rola' ? 'Bola rolando...' : ''}${v.campo === 'gelo' ? ' · gelo: tudo desliza!' : v.campo === 'praia' ? ' · areia: a bola para rápido' : ''}</span>`;
+    S.bar.innerHTML = (me >= 0 ? `<button class="btn sm" data-fb="time"><i class="fa-solid fa-shirt"></i> Time e botões</button><button class="fbfb" data-fb="form" title="Trocar formação">${svgForm(FORMS[v.forms[me]] || FORMS.teia)}<span>${(FORMS[v.forms[me]] || FORMS.teia).n}</span></button>` : '') + `<button class="btn sm" data-fb="vol"><i class="fa-solid fa-sliders"></i> Volume</button><span class="mute fbdica">${v.phase === 'mira' ? (v.turn === me ? 'Toque num botão seu, puxe para trás e solte.' : 'Esperando o chute...') : v.phase === 'rola' ? 'Bola rolando...' : ''}${v.campo === 'gelo' || v.campo === 'rinque' ? ' · gelo: tudo desliza!' : v.campo === 'praia' ? ' · areia: a bola para rápido' : ''}</span>`;
     const fb2 = S.bar.querySelector('[data-fb=form]'); if (fb2) fb2.onclick = () => { abrirTimes(S); setTimeout(() => { const f = S.picker.querySelector('.fbforms'); if (f) f.scrollIntoView({ block: 'center' }); }, 30); };
     const vb = S.bar.querySelector('[data-fb=vol]'); if (vb) vb.onclick = () => abrirVolume(S);
     const tb = S.bar.querySelector('[data-fb=time]'); if (tb) tb.onclick = () => abrirTimes(S);

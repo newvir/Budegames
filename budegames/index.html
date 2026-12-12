@@ -145,6 +145,11 @@ footer p{margin:0}
 .game.fbt .art{background:radial-gradient(ellipse at 50% 45%,#1d8455,#0f5a37 60%,#0a3f27)}
 
 .game.mus .art{background:radial-gradient(ellipse at 50% 45%,#5aa7d0,#2c6f97 60%,#1b4a68)}
+
+/* capas ilustradas (geradas para o Budegames) */
+.art .capimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;transition:transform .4s ease}
+.game:hover .art .capimg,.game:focus-visible .art .capimg{transform:scale(1.06)}
+.top{position:relative;padding:clamp(14px,3vw,28px);border-radius:24px;overflow:hidden;background:linear-gradient(90deg,rgba(8,22,14,.9) 0%,rgba(8,22,14,.72) 55%,rgba(8,22,14,.55)),url(img/fundo-inicio.webp) center 60%/cover}
 </style>
 </head>
 <body>
@@ -192,7 +197,7 @@ footer p{margin:0}
     </a>
 
     <a class="game dom" href="domino/index.html" aria-label="Jogar Dominó de Mesa">
-      <div class="art" aria-hidden="true"><div class="tiles" id="tiles"></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/domino.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Dominó de Mesa</h2>
         <p>Dominó de verdade na mesa de feltro: bloqueio, compra ou Todos os Cincos, sozinho ou em duplas.</p>
@@ -201,7 +206,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game tru" href="truco/index.html" aria-label="Jogar Truco">
-      <div class="art" aria-hidden="true"><div class="tcap"><span class="tcard r" style="--rot:-16deg">3<small>♥︎</small></span><span class="tcard" style="--rot:-4deg">4<small>♣︎</small></span><span class="tcard r" style="--rot:9deg">7<small>♦︎</small></span><span class="tcall">TRUCO!</span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/truco.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Truco</h2>
         <p>Truco paulista (com vira) ou mineiro (manilhas fixas), em duplas ou 1 contra 1. Peça truco, blefe e leve a dupla aos 12 tentos.</p>
@@ -210,7 +215,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game dam" href="damas/index.html" aria-label="Jogar Damas">
-      <div class="art" aria-hidden="true"><div class="mini8" id="mini8"></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/damas.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Damas</h2>
         <p>Damas brasileiras (8×8) ou internacionais (10×10), com captura obrigatória, lei da maioria e dama voadora. Contra um amigo ou contra o robô.</p>
@@ -229,7 +234,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game blo" href="blocos/index.html" aria-label="Jogar Duelo de Blocos">
-      <div class="art" aria-hidden="true"><canvas id="bloCv" width="300" height="286"></canvas></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/blocos.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Duelo de Blocos</h2>
         <p>Encaixe as peças que caem, limpe linhas e mande lixo para o tabuleiro dos outros. Em tempo real, ganha quem sobrar.</p>
@@ -238,7 +243,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game fbt" href="botao/index.html" aria-label="Jogar Futebol de Botão">
-      <div class="art" aria-hidden="true"><div class="fbcap"><span class="fbf"></span><span class="fbd r" style="--x:22%;--y:30%"></span><span class="fbd r" style="--x:22%;--y:70%"></span><span class="fbd r" style="--x:40%;--y:50%"></span><span class="fbd b" style="--x:62%;--y:32%"></span><span class="fbd b" style="--x:66%;--y:68%"></span><span class="fbd b" style="--x:80%;--y:50%"></span><span class="fbball"></span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/botao.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Futebol de Botão</h2>
         <p>Mire, puxe e solte: cinco botões de cada lado, uma bola e muita tabela. Quem fizer os gols primeiro leva.</p>
@@ -247,7 +252,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game mus" href="musashi/index.html" aria-label="Jogar Musashi e os 16 Policiais">
-      <div class="art" aria-hidden="true"><svg viewBox="0 0 260 170" style="width:84%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="2" y="2" width="256" height="166" rx="14" fill="#e9d3a6"/><g stroke="#7a5532" stroke-width="2.5" fill="none"><path d="M20 20h120v120H20zM20 50h120M20 80h120M20 110h120M50 20v120M80 20v120M110 20v120M20 20l120 120M140 20L20 140M20 80l60-60 60 60-60 60z"/><path d="M140 80l50-45v90zM190 35v90M190 80h50M240 20v120M140 80h100M190 35l50 45-50 45"/></g><circle cx="20" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="80" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="110" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="20" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="50" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="80" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="110" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="80" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="110" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="140" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="50" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="140" cy="110" r="9" fill="#2b62c9" stroke="#fff" stroke-width="2.5"/><circle cx="80" cy="80" r="15" fill="#e9a23b" stroke="#7a1f1f" stroke-width="4"/><text x="80" y="86" text-anchor="middle" font-size="16">😎</text></svg></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/musashi.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Musashi e os 16 Policiais</h2>
         <p>O clássico japonês Juroku Musashi: um espadachim contra dezesseis policiais. Cerque o Musashi ou fure o cerco capturando aos pares.</p>
@@ -259,7 +264,7 @@ footer p{margin:0}
   <h2 class="games-title">Baralho</h2>
   <main class="games deck">
     <a class="game bur" href="buraco/index.html" aria-label="Jogar Buraco">
-      <div class="art" aria-hidden="true"><div class="bucap"><span class="bc r lg" style="--k:0" title="5 de ouros"><span class="ix">5<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:1" title="6 de ouros"><span class="ix">6<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:2" title="7 de ouros"><span class="ix">7<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:3" title="8 de ouros"><span class="ix">8<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc joker lg" style="--k:4" title="Coringa"><b>★</b><small>CORINGA</small></span><span class="bc r lg" style="--k:5" title="10 de ouros"><span class="ix">10<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bc r lg" style="--k:6" title="Valete de ouros"><span class="ix">J<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bucall">CANASTRA!</span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/buraco.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Buraco</h2>
         <p>Sequências, canastras e o morto: o buraco de família, em duplas ou 1 contra 1. Baixe os jogos, faça canastra limpa e bata primeiro.</p>
@@ -268,7 +273,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game sue" href="sueca/index.html" aria-label="Jogar Sueca">
-      <div class="art" aria-hidden="true"><div class="scap"><span class="bc r lg" style="--k:0" title="Ás de copas"><span class="ix">A<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:1" title="7 de copas"><span class="ix">7<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:2" title="Rei de copas"><span class="ix">K<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="strunfo">TRUNFO ♥︎</span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/sueca.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Sueca</h2>
         <p>O clássico das duplas: 10 cartas para cada, trunfo virado e 120 pontos em jogo. Faça mais de 60 com o parceiro para ganhar. Para 4 jogadores.</p>
@@ -277,7 +282,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game pif" href="pife/index.html" aria-label="Jogar Cacheta e Pife">
-      <div class="art" aria-hidden="true"><div class="pcapc"><span class="bc r lg" style="--k:0" title="7 de copas"><span class="ix">7<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:1" title="8 de copas"><span class="ix">8<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--k:2" title="9 de copas"><span class="ix">9<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc  lg" style="--k:3" title="Rei de paus"><span class="ix">K<i>♣︎</i></span><span class="pip">♣︎</span></span><span class="bc  lg" style="--k:4" title="Rei de espadas"><span class="ix">K<i>♠︎</i></span><span class="pip">♠︎</span></span><span class="bc r lg" style="--k:5" title="Rei de ouros"><span class="ix">K<i>♦︎</i></span><span class="pip">♦︎</span></span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/pife.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Cacheta e Pife</h2>
         <p>Compre, descarte e arrume a mão em trincas e sequências. Quem bater primeiro com a mão inteira formada leva a rodada. De 2 a 6 jogadores.</p>
@@ -286,7 +291,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game fod" href="fodinha/index.html" aria-label="Jogar Fodinha">
-      <div class="art" aria-hidden="true"><div class="fcap"><span class="bc  lg"  title="Ás de paus"><span class="ix">A<i>♣︎</i></span><span class="pip">♣︎</span></span><span class="fface"><i class="fa-solid fa-face-grin-squint"></i></span><span class="bc back lg" ></span><span class="fhearts">❤︎ ❤︎ ❤︎</span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/fodinha.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Fodinha</h2>
         <p>Cada um diz quantas vazas vai fazer e paga em vidas o quanto errar. Na rodada de 1 carta, você vê a carta de todo mundo, menos a sua! De 2 a 8 jogadores.</p>
@@ -295,7 +300,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game bur2" href="burro/index.html" aria-label="Jogar Burro">
-      <div class="art" aria-hidden="true"><div class="bcap"><span class="bc  lg" style="--rot:-15deg" title="Rei de espadas"><span class="ix">K<i>♠︎</i></span><span class="pip">♠︎</span></span><span class="bc  lg" style="--rot:-5deg" title="Ás de paus"><span class="ix">A<i>♣︎</i></span><span class="pip">♣︎</span></span><span class="bc r lg" style="--rot:5deg" title="7 de copas"><span class="ix">7<i>♥︎</i></span><span class="pip">♥︎</span></span><span class="bc r lg" style="--rot:15deg" title="2 de ouros"><span class="ix">2<i>♦︎</i></span><span class="pip">♦︎</span></span><span class="bcall">BURRO!</span></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/burro.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Burro</h2>
         <p>Jogue a carta do naipe da mesa; quem não tiver compra do monte até achar. Quem ficar sem cartas primeiro sai, e o último com cartas na mão é o burro! De 2 a 6 jogadores.</p>
@@ -307,7 +312,7 @@ footer p{margin:0}
   <h2 class="games-title">Partidas rápidas</h2>
   <main class="games quick">
     <a class="game nav" href="naval/index.html" aria-label="Jogar Batalha Naval">
-      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 260" style="width:82%"><defs><linearGradient id="nvM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fb2"/><stop offset="1" stop-color="#0d3a6b"/></linearGradient></defs><rect width="300" height="260" rx="16" fill="url(#nvM)"/><path d="M15 10v240M15 10h270" stroke="rgba(255,255,255,.12)"/><path d="M42 10v240M15 32h270" stroke="rgba(255,255,255,.12)"/><path d="M69 10v240M15 54h270" stroke="rgba(255,255,255,.12)"/><path d="M96 10v240M15 76h270" stroke="rgba(255,255,255,.12)"/><path d="M123 10v240M15 98h270" stroke="rgba(255,255,255,.12)"/><path d="M150 10v240M15 120h270" stroke="rgba(255,255,255,.12)"/><path d="M177 10v240M15 142h270" stroke="rgba(255,255,255,.12)"/><path d="M204 10v240M15 164h270" stroke="rgba(255,255,255,.12)"/><path d="M231 10v240M15 186h270" stroke="rgba(255,255,255,.12)"/><path d="M258 10v240M15 208h270" stroke="rgba(255,255,255,.12)"/><path d="M285 10v240M15 230h270" stroke="rgba(255,255,255,.12)"/><g fill="#b9c3cc" stroke="#5d6a75" stroke-width="3"><rect x="45" y="58" width="130" height="18" rx="9"/><rect x="205" y="102" width="18" height="100" rx="9"/><rect x="72" y="168" width="78" height="18" rx="9"/></g><g fill="#ff7a45"><circle cx="92" cy="67" r="10"/><circle cx="214" cy="140" r="10"/></g><g fill="#7cc7ff"><circle cx="40" cy="125" r="6"/><circle cx="148" cy="120" r="6"/><circle cx="250" cy="60" r="6"/><circle cx="260" cy="220" r="6"/></g></svg></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/naval.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Batalha Naval</h2>
         <p>Esconda sua frota no mar e afunde a do adversário antes que ele afunde a sua. Para 2 jogadores, contra um amigo ou contra o robô.</p>
@@ -316,7 +321,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game l4c" href="lig4/index.html" aria-label="Jogar Lig 4">
-      <div class="art" aria-hidden="true"><div class="l4cap"><i class=""></i><i class=""></i><i class=""></i><i class="r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="y"></i><i class=""></i><i class="r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="r"></i><i class="r"></i><i class="y"></i><i class=""></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="r"></i><i class=""></i><i class="r"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="y"></i><i class=""></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/lig4.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Lig 4</h2>
         <p>Solte as fichas nas colunas e alinhe quatro antes do adversário. Partidas rápidas, contra um amigo ou contra o robô.</p>
@@ -325,7 +330,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game vel" href="velha/index.html" aria-label="Jogar Jogo da Velha">
-      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 300" style="width:70%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="20" y="20" width="260" height="260" rx="18" fill="#f6efdc"/><g stroke="#3b2210" stroke-width="7" stroke-linecap="round"><path d="M110 45v210M190 45v210M45 110h210M45 190h210"/></g><g stroke="#e0574b" stroke-width="10" stroke-linecap="round"><path d="M60 60l35 35M95 60l-35 35M205 135l35 35M240 135l-35 35M60 205l35 35M95 205l-35 35"/></g><g fill="none" stroke="#3d8bff" stroke-width="10"><circle cx="150" cy="77" r="20"/><circle cx="150" cy="150" r="20"/></g><path d="M50 78L250 222" stroke="#e9b84a" stroke-width="0"/></svg></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/velha.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Jogo da Velha</h2>
         <p>O clássico de três em linha, para jogar rapidinho enquanto espera a turma. Contra um amigo ou contra o robô.</p>
@@ -334,7 +339,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game ppt" href="ppt/index.html" aria-label="Jogar Pedra, Papel e Tesoura">
-      <div class="art" aria-hidden="true"><div class="pcap"><i class="fa-solid fa-hand-back-fist"></i><i class="fa-solid fa-hand"></i><i class="fa-solid fa-hand-scissors"></i></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/ppt.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Pedra, Papel e Tesoura</h2>
         <p>Jo-ken-pô valendo placar! Cada um escolhe em segredo, as mãos aparecem juntas e quem vencer a melhor de 3, 5 ou 7 leva.</p>
@@ -343,7 +348,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game frc" href="forca/index.html" aria-label="Jogar Forca">
-      <div class="art" aria-hidden="true"><svg viewBox="0 0 200 200" style="width:62%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))"><rect x="10" y="10" width="180" height="180" rx="14" fill="#f6efdc"/><g stroke="#3b2210" stroke-width="7" stroke-linecap="round" fill="none"><path d="M40 170h70M60 170V35h70v22"/></g><g stroke="#1d1a14" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="130" cy="72" r="14"/><path d="M130 86v40M130 98l-16 14M130 98l16 14M130 126l-14 22M130 126l14 22"/></g><text x="100" y="186" font-size="18" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#3b2210" text-anchor="middle">_ A _ A _ _ A</text></svg></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/forca.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Forca</h2>
         <p>Um da turma escolhe a palavra (ou o jogo sorteia) e os outros chutam letras na vez de cada um. Errou seis vezes, o boneco vai para a forca. De 2 a 8 jogadores.</p>
@@ -361,7 +366,7 @@ footer p{margin:0}
       </div>
     </a>
     <a class="game min" href="minado/index.html" aria-label="Jogar Campo Minado em Duelo">
-      <div class="art" aria-hidden="true"><div class="mcap"><i class="o n0"></i><i class="o n1">1</i><i class="o n1">1</i><i class="o n2">2</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="o n1">1</i><i class="o n1">1</i><i class="f"><i class="fa-solid fa-flag"></i></i><i class="o n2">2</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="f"><i class="fa-solid fa-flag"></i></i><i class="o n2">2</i><i class="o n1">1</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="o n2">2</i><i class="f"><i class="fa-solid fa-flag"></i></i><i class="o n2">2</i><i class="o n1">1</i><i class="o n1">1</i><i class="h"></i><i class="h"></i><i class="o n1">1</i><i class="o n1">1</i><i class="o n1">1</i><i class="o n0"></i><i class="o n0"></i><i class="o n0"></i><i class="o n1">1</i></div></div>
+      <div class="art" aria-hidden="true"><img class="capimg" src="img/capas/minado.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="info">
         <h2>Campo Minado em Duelo</h2>
         <p>Todo mundo no mesmo campo minado, cada um no seu tabuleiro, ao mesmo tempo. Ganha quem limpar primeiro sem explodir. De 2 a 4 jogadores.</p>
@@ -410,11 +415,11 @@ footer p{margin:0}
   // tabuleiro de damas
   let m8 = ''; const pos = { 1: 'b', 3: 'b', 5: 'b', 7: 'b', 8: 'b', 10: 'b', 14: 'b', 19: 'b', 26: 'bk', 33: 'w', 37: 'w', 40: 'w', 42: 'w', 44: 'w', 49: 'w', 51: 'w', 53: 'w', 55: 'w', 56: 'w', 58: 'wk', 62: 'w' };
   for (let i = 0; i < 64; i++) { const r = i >> 3, c = i & 7, d = (r + c) % 2 === 1, p = d && pos[i]; m8 += `<div class="${d ? 'd' : 'l'}">${p ? `<span class="disc ${p[0]}${p[1] ? ' k' : ''}" style="${p[0] === 'b' && p[1] ? 'box-shadow:inset 0 0 0 1px #555,0 3px 0 #050505,0 5px 0 #333,0 8px 0 #050505,0 10px 5px rgba(0,0,0,.4);margin-top:-22%' : ''}"></span>` : ''}</div>`; }
-  document.getElementById('mini8').innerHTML = m8;
+  if (document.getElementById('mini8')) document.getElementById('mini8').innerHTML = m8; // (a capa das damas virou ilustração)
 
   // duelo de blocos: dois tabuleiros
   (() => {
-    const cv = document.getElementById('bloCv'), x = cv.getContext('2d'), PAL = ['', '#3fd0e0', '#f5cf3a', '#a45be0', '#4ccf62', '#ef5350', '#3d7be8', '#f59a3a', '#6d7389'];
+    const cv = document.getElementById('bloCv'); if (!cv) return; const x = cv.getContext('2d'), PAL = ['', '#3fd0e0', '#f5cf3a', '#a45be0', '#4ccf62', '#ef5350', '#3d7be8', '#f59a3a', '#6d7389'];
     const A = ['..........', '..........', '..........', '..........', '....33....', '.....3....', '..........', '..........', '..........', '..........', '1.........', '1.......22', '1.7.....22', '1.777.6.55', '44.886666.55'.slice(0, 10), '8888.88888', '88888.8888'];
     const B = ['..........', '..........', '......1...', '......1...', '......1...', '......1...', '..........', '..........', '7.........', '77.....5..', '7333..555.', '8888888.88', '888.888888', '88888888.8', '8.88888888', '888888.888', '8888.88888'];
     const draw = (rows, ox, s) => { x.fillStyle = '#070914'; x.fillRect(ox, 6, s * 10, s * 17); x.strokeStyle = '#39427a'; x.lineWidth = 2; x.strokeRect(ox - 1, 5, s * 10 + 2, s * 17 + 2);
@@ -423,7 +428,7 @@ footer p{margin:0}
     x.fillStyle = '#ff4d5e'; x.font = 'bold 22px sans-serif'; x.fillText('→', 140, 160); x.fillStyle = '#ffc94a'; x.font = 'bold 13px sans-serif'; x.fillText('+4', 142, 140);
   })();
 
-  document.getElementById('tiles').innerHTML =
+  if (document.getElementById('tiles')) document.getElementById('tiles').innerHTML =
     tile(6, 6, true, 't1', 'left:6%;top:4%;transform:rotate(-8deg)') +
     tile(6, 3, false, 't2', 'left:30%;top:34%') +
     tile(3, 5, false, 't3', 'left:58%;top:12%;transform:rotate(10deg)') +

@@ -98,7 +98,7 @@ const Mesa = (() => {
     if (m.t === 'chat') { const t = String(m.text || '').trim().slice(0, 200); if (t) { H.chat.push({ name: p.name, text: t, id: ++H.chatN, pid: p.pid }); if (H.chat.length > 80) H.chat.shift(); sync(); } return; }
     if (m.t === 'jogo') {
       const gi = gIndex(pid); if (!inGame || gi < 0) return;
-      const err = D.agir(g, gi, m.m || {}); if (err) return sendErr(pid, err);
+      const err = D.agir(g, gi, m.m || {}, { soRobos: H.gseats.every((q, k) => k === gi || (person(q) || {}).bot) }); if (err) return sendErr(pid, err); // 4º argumento: o jogador está sozinho contra robôs (ex.: permite desfazer)
       return after();
     }
     if (m.t === 'sit') { if (g) return; const k = +m.seat; if (k >= 0 && k < maxSeats() && !H.seats[k] && !H.seats.includes(pid)) { H.seats[k] = pid; sync(); } return; }
@@ -307,7 +307,7 @@ const Mesa = (() => {
     const G = V.g, ns = nomes(), gi = G.gi;
     $('#mChipCode').innerHTML = `<i class="fa-solid fa-door-open"></i> Sala ${esc(V.code)}`;
     $('#mStrip').innerHTML = G.seats.map((pid, i) => { const p = V.people.find(x => x.pid === pid) || {};
-      return `<div class="pchip ${!G.over && G.vez.includes(i) ? 'turn' : ''} ${p.away ? 'away' : ''}"><span class="tag" style="background:${color(i)}">${esc((ns[i] || '?')[0].toUpperCase())}</span><span><b>${esc(ns[i])}</b>${pid === V.me ? ' <span class="mute">(você)</span>' : ''}${p.bot ? ' <i class="fa-solid fa-robot mute"></i>' : ''}${p.away ? ' <span class="mute">· caiu</span>' : ''}${D.extraChip ? D.extraChip(G.v, i) : ''}</span></div>`; }).join('');
+      return `<div class="pchip ${!G.over && G.vez.includes(i) ? 'turn' : ''} ${p.away ? 'away' : ''}">${p.bot ? `<span class="tag bot" style="background:${color(i)}"><img src="../img/robo.webp" alt=""></span>` : `<span class="tag" style="background:${color(i)}">${esc((ns[i] || '?')[0].toUpperCase())}</span>`}<span><b>${esc(ns[i])}</b>${pid === V.me ? ' <span class="mute">(você)</span>' : ''}${p.bot ? ' <i class="fa-solid fa-robot mute"></i>' : ''}${p.away ? ' <span class="mute">· caiu</span>' : ''}${D.extraChip ? D.extraChip(G.v, i) : ''}</span></div>`; }).join('');
     const st = $('#mStatus'), mine = !G.over && G.vez.includes(gi), stTxt = G.over ? fmt(G.over.texto || 'Fim de partida') : D.status(G.v, gi, ns);
     st.className = 'mstatus' + (mine ? ' me' : ''); st.innerHTML = mine ? `<span class="mvz"><i class="fa-solid fa-hand-pointer"></i> SUA VEZ</span> ${esc(stTxt.replace(/^Sua vez:?\s*/i, ''))}` : esc(stTxt);
     // última jogada (quando o jogo sabe contar)
@@ -316,7 +316,7 @@ const Mesa = (() => {
     const sig = JSON.stringify(G.v) + '|' + gi + '|' + !!G.over + '|' + ns.join();
     const area = $('#mArea');
     if (freshState || lastDrawn !== sig || area._w !== area.clientWidth) { // redimensionar não conta como jogada nova
-      const ctx = { gi, nomes: ns, cores: D.cores, enviar: m => send({ t: 'jogo', m }), meuTurno: mine, toast, som, anterior: freshState ? (prevV && prevV.g && prevV.g.id === G.id ? prevV.g.v : null) : G.v, fim: G.over, esc };
+      const ctx = { gi, soRobos: gi >= 0 && (G.seats || []).every((q, k) => k === gi || ((V.people || []).find(p => p.pid === q) || {}).bot), nomes: ns, cores: D.cores, enviar: m => send({ t: 'jogo', m }), meuTurno: mine, toast, som, anterior: freshState ? (prevV && prevV.g && prevV.g.id === G.id ? prevV.g.v : null) : G.v, fim: G.over, esc };
       const keep = guardaTexto(area);
       try { D.desenhar(area, G.v, ctx); } catch (e) { console.error(e); }
       voltaTexto(area, keep); lastDrawn = sig; area._w = area.clientWidth;

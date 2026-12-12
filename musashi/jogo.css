@@ -1,6 +1,6 @@
 .mus{width:min(100%,560px);display:grid;gap:8px;justify-items:center}
 .mtab{width:100%;height:auto;max-height:calc(100dvh - 230px);touch-action:manipulation;user-select:none}
-.mfundo{fill:url(#monda);stroke:#3b2a1a;stroke-width:6}
+.mfundo{fill:none;stroke:#3b2a1a;stroke-width:6}
 .mlin polyline{fill:none;stroke:#2a1d12;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .mpts circle{fill:#2a1d12}
 .mtoque circle{fill:transparent;cursor:pointer}
@@ -19,3 +19,41 @@
 .mbar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:14px}
 .mpl{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--panel)}
 .mpl i{color:#6d9bff}.mpl img{width:22px;height:22px;border-radius:50%}
+/* alvos no estilo do jogo original: círculo vermelho translúcido */
+.alvo{animation:none;pointer-events:none;fill:none;stroke:none}
+.alvo .halo{fill:rgba(224,69,58,.28);transition:fill .15s,transform .15s}
+.alvo .pt{fill:#5a1410}
+.alvo.hov .halo{fill:rgba(224,69,58,.5);transform:scale(1.12)}
+.alvo.cap .halo{fill:rgba(224,69,58,.5);animation:mpisca 1s ease-in-out infinite}
+.alvo .corte{stroke:#fff;stroke-width:5;stroke-linecap:round}
+.alvo .capn{fill:#fff;font:800 18px "Barlow Condensed",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#5a1410;stroke-width:4}
+/* Musashi respira; a vez de cada lado acende as peças */
+.musashi>*:not(.aura){animation:mresp 2.4s ease-in-out infinite;transform-origin:0 0}
+.vezM .musashi .aura{stroke:rgba(233,162,59,.9);stroke-width:5}
+@keyframes mresp{50%{transform:scale(1.05)}}
+.musashi.preso .aura{stroke:#e0453a;stroke-width:8;animation:mfecha 1s ease-in-out infinite}
+@keyframes mfecha{0%{r:60px;opacity:.2}100%{r:34px;opacity:1}}
+/* golpe de captura */
+.golpe{stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;filter:drop-shadow(0 0 6px #fff);animation:mgolpe .5s ease-out forwards}
+@keyframes mgolpe{0%{stroke-dashoffset:400;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.faisca{fill:#ffd24a;opacity:0;animation:mfaisca .7s ease-out forwards}
+@keyframes mfaisca{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.onda{fill:none;stroke:#ffd24a;stroke-width:5;opacity:0;animation:monda .7s ease-out forwards}
+@keyframes monda{0%{opacity:1;r:30px}100%{opacity:0;r:90px}}
+.peca.sai{animation:msai .55s ease-in forwards .3s}
+@keyframes msai{to{opacity:0;transform:var(--t) rotate(200deg) scale(.2)}}
+.treme .mtab{animation:mtreme .35s ease-in-out .28s}
+@keyframes mtreme{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-2px,2px)}}
+/* painel */
+.mhud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+.mhud>div{display:grid;justify-items:center;padding:4px 12px;border-radius:12px;background:var(--panel);min-width:70px}
+.mhud small{font-size:11px;color:var(--mute,#9fb1a6)}.mhud b{font-family:"Barlow Condensed";font-size:20px;line-height:1.1}
+.mus{position:relative}
+.mbanner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.mbanner span{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(48px,11vw,96px);color:#fff;-webkit-text-stroke:3px #2a1a04;padding:0 18px;border-radius:16px;animation:mban 2.4s cubic-bezier(.2,1.6,.4,1) both}
+.mbanner.cerco span{background:rgba(43,98,201,.85)}.mbanner.fuga span{background:rgba(233,162,59,.9)}
+@keyframes mban{0%{transform:scale(.2) rotate(-10deg);opacity:0}15%{transform:scale(1.1);opacity:1}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+
+/* cenário japonês atrás do tabuleiro */
+.mus{padding:12px;border-radius:22px;background:linear-gradient(rgba(10,25,40,.15),rgba(10,25,40,.35)),url(cenario.webp) center/cover}
+.mus .mhud>div{background:rgba(12,24,34,.72)}
